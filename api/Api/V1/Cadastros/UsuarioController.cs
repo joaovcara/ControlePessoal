@@ -94,6 +94,96 @@ namespace Api.Controllers
         }
 
         /// <summary>
+        /// Consulta o perfil do usuário autenticado
+        /// </summary>
+        /// <returns>Dados do perfil, sem hash e salt</returns>
+        [Authorize]
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMe()
+        {
+            var usuarioId = GetAuthenticatedUserId();
+            if (usuarioId == null)
+                return Unauthorized(new { message = "Usuário não autenticado." });
+
+            try
+            {
+                var perfil = await _usuarioService.GetPerfilAsync(usuarioId.Value);
+                return Ok(perfil);
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { message = "Usuário não encontrado." });
+            }
+        }
+
+        /// <summary>
+        /// Atualiza os dados do perfil do usuário autenticado
+        /// </summary>
+        /// <param name="request">Nome, usuário e e-mail</param>
+        /// <returns>Sucesso ou erro</returns>
+        [Authorize]
+        [HttpPut("me")]
+        public async Task<IActionResult> UpdateMe(PerfilUpdateRequest request)
+        {
+            var usuarioId = GetAuthenticatedUserId();
+            if (usuarioId == null)
+                return Unauthorized(new { message = "Usuário não autenticado." });
+
+            try
+            {
+                await _usuarioService.UpdatePerfilAsync(usuarioId.Value, request);
+                return Ok(new { message = "Perfil atualizado com sucesso!" });
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { message = "Usuário não encontrado." });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { message = ex.Message });
+            }
+        }
+
+        /// <summary>
+        /// Altera a senha do usuário autenticado
+        /// </summary>
+        /// <param name="request">Senha atual, nova senha e confirmação</param>
+        /// <returns>Sucesso ou erro</returns>
+        [Authorize]
+        [HttpPut("changePassword")]
+        public async Task<IActionResult> ChangePassword(ChangePasswordRequest request)
+        {
+            var usuarioId = GetAuthenticatedUserId();
+            if (usuarioId == null)
+                return Unauthorized(new { message = "Usuário não autenticado." });
+
+            if (request.NovaSenha != request.ConfirmacaoSenha)
+                return BadRequest(new { message = "As senhas não coincidem." });
+
+            try
+            {
+                var result = await _usuarioService.ChangePasswordAsync(usuarioId.Value, request);
+                if (!result)
+                    return BadRequest(new { message = "Senha atual incorreta." });
+
+                return Ok(new { message = "Senha alterada com sucesso!" });
+            }
+            catch (KeyNotFoundException)
+            {
+                return NotFound(new { message = "Usuário não encontrado." });
+            }
+        }
+
+        private int? GetAuthenticatedUserId()
+        {
+            var userIdClaim = User.FindFirst("Id");
+            if (userIdClaim == null || !int.TryParse(userIdClaim.Value, out var usuarioId))
+                return null;
+
+            return usuarioId;
+        }
+
+        /// <summary>
         /// Solicita reset de senha enviando um token temporário ao email do usuário.
         /// </summary>
         /// <param name="requestData">Email e dominio da aplicação front end</param>

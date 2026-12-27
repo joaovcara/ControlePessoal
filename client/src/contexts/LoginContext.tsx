@@ -8,6 +8,7 @@ interface LoginContextProps {
   user: string | null;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  updateUserName: (nome: string) => void;
 }
 
 const LoginContext = createContext<LoginContextProps | undefined>(undefined);
@@ -52,8 +53,13 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
     Logout();
   };
 
+  const updateUserName = (nome: string) => {
+    localStorage.setItem("user", nome);
+    setUser(nome);
+  };
+
   return (
-    <LoginContext.Provider value={{ isLoginAutenticated, user, login, logout }}>
+    <LoginContext.Provider value={{ isLoginAutenticated, user, login, logout, updateUserName }}>
       {children}
     </LoginContext.Provider>
   );

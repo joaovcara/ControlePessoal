@@ -2,6 +2,7 @@ using Core.V1.Cadastros.Usuario.Models;
 using Core.V1.Cadastros.Usuario.Interfaces.Services;
 using Core.V1.Cadastros.Usuario.Interfaces.Repositories;
 using Core.Utils;
+using Npgsql;
 using System.Security.Cryptography;
 
 namespace Core.V1.Cadastros.Usuario.Services
@@ -78,6 +79,58 @@ namespace Core.V1.Cadastros.Usuario.Services
             await _passwordResetTokenRepository.DeleteAsync(tokenData);
 
             await _usuarioRepository.UpdatePasswordByEmailAsync(email, newPassword);
+            return true;
+        }
+
+        public async Task<UsuarioPerfil> GetPerfilAsync(int id)
+        {
+            var usuario = await _usuarioRepository.GetByIdAsync(id);
+            return new UsuarioPerfil
+            {
+                Id = usuario.Id,
+                Nome = usuario.Nome,
+                Usuario = usuario.Usuario,
+                Email = usuario.Email,
+                DataCadastro = usuario.DataCadastro,
+                Ativo = usuario.Ativo
+            };
+        }
+
+        public async Task UpdatePerfilAsync(int id, PerfilUpdateRequest request)
+        {
+            var usuario = await _usuarioRepository.GetByIdAsync(id);
+
+            if (await _usuarioRepository.ExistsUsuarioAsync(request.Usuario, id))
+                throw new InvalidOperationException("Este nome de usuário já está em uso.");
+
+            if (await _usuarioRepository.ExistsEmailAsync(request.Email, id))
+                throw new InvalidOperationException("Este e-mail já está em uso.");
+
+            try
+            {
+                await _usuarioRepository.UpdateAsync(id, new UsuarioRequest
+                {
+                    Id = id,
+                    Nome = request.Nome,
+                    Usuario = request.Usuario,
+                    Email = request.Email,
+                    Ativo = usuario.Ativo
+                });
+            }
+            catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.UniqueViolation)
+            {
+                throw new InvalidOperationException("Usuário ou e-mail já está em uso.");
+            }
+        }
+
+        public async Task<bool> ChangePasswordAsync(int id, ChangePasswordRequest request)
+        {
+            var usuario = await _usuarioRepository.GetByIdAsync(id);
+
+            if (!CriptografaSenha.VerifyPassword(request.SenhaAtual, usuario.HashSenha, usuario.Salt))
+                return false;
+
+            await _usuarioRepository.UpdatePasswordAsync(id, request.NovaSenha);
             return true;
         }
     }

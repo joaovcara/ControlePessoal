@@ -1,5 +1,20 @@
-import { UsuarioType } from "../Types/UsuarioType";
+import { ChangePasswordType, PerfilUpdateType, UsuarioPerfilType, UsuarioType } from "../Types/UsuarioType";
 import Api from "./Api";
+
+const getApiErrorMessage = (error: unknown, fallback: string): string => {
+  if (typeof error === "object" && error !== null && "response" in error) {
+    const response = (error as { response?: { data?: { message?: string } } }).response;
+    if (response?.data?.message) {
+      return response.data.message;
+    }
+  }
+
+  if (error instanceof Error && error.message) {
+    return error.message;
+  }
+
+  return fallback;
+};
 
 /**
  * Função de Cadastro de usuário
@@ -92,8 +107,8 @@ export const RequestPasswordReset = async (
       plainTextContent,
     });
     return response.data;
-  } catch (error: any) {
-    throw new Error("Erro ao solicitar recuperação de senha: " + (error.response?.data?.message || error.message));
+  } catch (error) {
+    throw new Error("Erro ao solicitar recuperação de senha: " + getApiErrorMessage(error, "Erro desconhecido."));
   }
 };
 
@@ -111,7 +126,43 @@ export const ResetPassword = async (resetRequest: {
   try {
     const response = await Api.post("/Usuario/resetPassword", resetRequest);
     return response.data;
-  } catch (error: any) {
-    throw new Error("Erro ao resetar senha: " + error.response?.data?.message || error.message);
+  } catch (error) {
+    throw new Error("Erro ao resetar senha: " + getApiErrorMessage(error, "Erro desconhecido."));
+  }
+};
+
+/**
+ * Consulta o perfil do usuário autenticado.
+ */
+export const GetMe = async (): Promise<UsuarioPerfilType> => {
+  try {
+    const response = await Api.get("/Usuario/me");
+    return response.data;
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, "Erro ao recuperar o perfil."));
+  }
+};
+
+/**
+ * Atualiza os dados do perfil do usuário autenticado.
+ */
+export const UpdateMe = async (perfil: PerfilUpdateType): Promise<{ message: string }> => {
+  try {
+    const response = await Api.put("/Usuario/me", perfil);
+    return response.data;
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, "Erro ao atualizar o perfil."));
+  }
+};
+
+/**
+ * Altera a senha do usuário autenticado.
+ */
+export const ChangePassword = async (request: ChangePasswordType): Promise<{ message: string }> => {
+  try {
+    const response = await Api.put("/Usuario/changePassword", request);
+    return response.data;
+  } catch (error) {
+    throw new Error(getApiErrorMessage(error, "Erro ao alterar a senha."));
   }
 };

@@ -12,5 +12,8 @@ namespace Core.V1.Cadastros.Usuario.Interfaces.Services
         Task<int> UpdatePasswordAsync(int id, string password);
         Task<string?> GeneratePasswordResetTokenAsync(string email);
         Task<bool> ResetPasswordAsync(string email, string token, string newPassword);
+        Task<UsuarioPerfil> GetPerfilAsync(int id);
+        Task UpdatePerfilAsync(int id, PerfilUpdateRequest request);
+        Task<bool> ChangePasswordAsync(int id, ChangePasswordRequest request);
     }
 }

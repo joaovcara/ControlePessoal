@@ -13,5 +13,7 @@ namespace Core.V1.Cadastros.Usuario.Interfaces.Repositories
         Task<int> UpdatePasswordAsync(int id, string password);
         Task<UsuarioModel> GetUserByEmailAsync(string email);
         Task<int> UpdatePasswordByEmailAsync(string token, string newPassword);
+        Task<bool> ExistsUsuarioAsync(string usuario, int excludeId);
+        Task<bool> ExistsEmailAsync(string email, int excludeId);
     }
 }

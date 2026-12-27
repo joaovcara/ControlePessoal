@@ -150,5 +150,21 @@ namespace Core.V1.Cadastros.Usuario.Repositories
             var sql = $"UPDATE {_databaseName} SET HashSenha = @HashSenha, Salt = @Salt WHERE Email = @Email";
             return await db.ExecuteAsync(sql, new { HashSenha = passwordData["PasswordCripto"], Salt = passwordData["Salt"], Email = email });
         }
+
+        public async Task<bool> ExistsUsuarioAsync(string usuario, int excludeId)
+        {
+            using var db = new NpgsqlConnection(_connectionString);
+            var sql = $@"SELECT COUNT(1) FROM {_databaseName} WHERE Usuario = @Usuario AND Id <> @ExcludeId";
+            var count = await db.ExecuteScalarAsync<int>(sql, new { Usuario = usuario, ExcludeId = excludeId });
+            return count > 0;
+        }
+
+        public async Task<bool> ExistsEmailAsync(string email, int excludeId)
+        {
+            using var db = new NpgsqlConnection(_connectionString);
+            var sql = $@"SELECT COUNT(1) FROM {_databaseName} WHERE Email = @Email AND Id <> @ExcludeId";
+            var count = await db.ExecuteScalarAsync<int>(sql, new { Email = email, ExcludeId = excludeId });
+            return count > 0;
+        }
     }
 }
