@@ -22,6 +22,7 @@ import CompraForm from "./CompraForm";
 import FaturaPagarForm from "./FaturaPagarForm";
 
 import { colors, metricCardStyle, pageShellStyle } from "../../styles/theme";
+import PageHeader from "../../Layout/PageHeader/PageHeader";
 
 const { Title, Text } = Typography;
 const colorBase = colors.primary;
@@ -150,77 +151,76 @@ export default function CartaoCredito() {
 
   return (
     <div className="page-shell" style={pageShellStyle(isMobile)}>
-      <Row gutter={[16, 16]} justify="space-between" align="middle" style={{ marginBottom: 20 }}>
-        <Col>
-          <Title level={4} className="page-heading" style={{ margin: 0 }}>
-            <span className="page-heading-icon"><CreditCardOutlined /></span> Cartões
-          </Title>
-        </Col>
-        <Col>
-          <Space wrap>
-            <DatePicker
-              className="month-picker"
-              picker="month"
-              value={selectedMonth}
-              onChange={(date) => date && setSelectedMonth(date)}
-              format={(date) => {
-                const monthName = date.format("MMMM/YYYY");
-                return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
-              }}
-              allowClear={false}
-              suffixIcon={<CalendarOutlined />}
-            />
-            <Select
-              placeholder="Selecione o cartão"
-              style={{ minWidth: 200 }}
-              value={idCartao}
-              onChange={(value) => setIdCartao(value)}
-            >
-              {cartoes.map((cartao) => (
-                <Select.Option key={cartao.id} value={cartao.id}>
-                  {cartao.descricao}
-                  {!cartao.ativo ? " (inativo)" : ""}
-                </Select.Option>
-              ))}
-            </Select>
-            <Button
-              onClick={() => {
-                setEditingCartao(undefined);
-                setIsModalCartaoOpen(true);
-              }}
-            >
-              Novo cartão
-            </Button>
-            {cartaoSelecionado && (
-              <>
-                <Button
-                  icon={<EditFilled />}
-                  onClick={() => {
-                    setEditingCartao(cartaoSelecionado);
-                    setIsModalCartaoOpen(true);
-                  }}
-                >
-                  Editar cartão
-                </Button>
-                <Button danger icon={<DeleteFilled />} onClick={() => setCartaoToDelete(cartaoSelecionado)}>
-                  Excluir cartão
-                </Button>
-              </>
-            )}
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              disabled={!idCartao || fatura?.status === "Paga" || cartaoSelecionado?.ativo === false}
-              onClick={() => {
-                setEditingCompra(undefined);
-                setIsModalCompraOpen(true);
-              }}
-            >
-              Nova compra
-            </Button>
-          </Space>
-        </Col>
-      </Row>
+      <PageHeader
+        title="Cartões"
+        icon={<CreditCardOutlined />}
+        extra={
+          <div className="page-filters">
+        <DatePicker
+          className="month-picker"
+          picker="month"
+          value={selectedMonth}
+          onChange={(date) => date && setSelectedMonth(date)}
+          format={(date) => {
+            const monthName = date.format("MMMM/YYYY");
+            return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
+          }}
+          allowClear={false}
+          suffixIcon={<CalendarOutlined />}
+        />
+        <Select
+          className="page-filter-control"
+          placeholder="Selecione o cartão"
+          value={idCartao}
+          onChange={(value) => setIdCartao(value)}
+        >
+          {cartoes.map((cartao) => (
+            <Select.Option key={cartao.id} value={cartao.id}>
+              {cartao.descricao}
+              {!cartao.ativo ? " (inativo)" : ""}
+            </Select.Option>
+          ))}
+        </Select>
+        <div className="page-filter-actions">
+          <Button
+            onClick={() => {
+              setEditingCartao(undefined);
+              setIsModalCartaoOpen(true);
+            }}
+          >
+            Novo cartão
+          </Button>
+          {cartaoSelecionado && (
+            <>
+              <Button
+                icon={<EditFilled />}
+                onClick={() => {
+                  setEditingCartao(cartaoSelecionado);
+                  setIsModalCartaoOpen(true);
+                }}
+              >
+                Editar cartão
+              </Button>
+              <Button danger icon={<DeleteFilled />} onClick={() => setCartaoToDelete(cartaoSelecionado)}>
+                Excluir cartão
+              </Button>
+            </>
+          )}
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            disabled={!idCartao || fatura?.status === "Paga" || cartaoSelecionado?.ativo === false}
+            onClick={() => {
+              setEditingCompra(undefined);
+              setIsModalCompraOpen(true);
+            }}
+          >
+            Nova compra
+          </Button>
+        </div>
+          </div>
+        }
+      />
 
       {!idCartao ? (
         <Card className="surface-card">
@@ -228,26 +228,26 @@ export default function CartaoCredito() {
         </Card>
       ) : (
         <>
-          <Row gutter={[16, 16]}>
-            <Col xs={24} md={6}>
+          <Row gutter={[12, 12]}>
+            <Col xs={12} md={6}>
               <Card className="metric-card" style={metricCardStyle(colorBase)}>
                 <Title level={5} className="metric-label">Limite</Title>
                 <Title level={3} className="metric-value">{formatCurrency(fatura?.limite ?? cartaoSelecionado?.limite as number ?? 0)}</Title>
               </Card>
             </Col>
-            <Col xs={24} md={6}>
+            <Col xs={12} md={6}>
               <Card className="metric-card" style={metricCardStyle(colors.expense)}>
                 <Title level={5} className="metric-label">Usado</Title>
                 <Title level={3} className="metric-value">{formatCurrency(fatura?.limiteUsado ?? 0)}</Title>
               </Card>
             </Col>
-            <Col xs={24} md={6}>
+            <Col xs={12} md={6}>
               <Card className="metric-card" style={metricCardStyle(colors.income)}>
                 <Title level={5} className="metric-label">Disponível</Title>
                 <Title level={3} className="metric-value">{formatCurrency(fatura?.limiteDisponivel ?? 0)}</Title>
               </Card>
             </Col>
-            <Col xs={24} md={6}>
+            <Col xs={12} md={6}>
               <Card className="metric-card" style={metricCardStyle(colors.primary)}>
                 <Title level={5} className="metric-label">Fatura do mês</Title>
                 <Title level={3} className="metric-value">{formatCurrency(fatura?.valorTotal ?? 0)}</Title>
@@ -256,36 +256,32 @@ export default function CartaoCredito() {
           </Row>
 
           <Card className="surface-card" style={{ marginTop: 16 }}>
-            <Row justify="space-between" align="middle" gutter={[16, 16]} style={{ marginBottom: 16 }}>
-              <Col>
-                <Space wrap>
-                  <Text>Fechamento: {fatura ? formatDate(fatura.dataFechamento) : "-"}</Text>
-                  <Text>Vencimento: {fatura ? formatDate(fatura.dataVencimento) : "-"}</Text>
-                  {fatura && <Tag color={statusColor[fatura.status] ?? "default"}>{fatura.status}</Tag>}
-                  {fatura?.dataPagamento && (
-                    <Text type="secondary">
-                      Paga em {formatDate(fatura.dataPagamento)}
-                      {fatura.descricaoConta ? ` · ${fatura.descricaoConta}` : ""}
-                    </Text>
-                  )}
-                </Space>
-              </Col>
-              <Col>
-                {fatura?.status === "Paga" ? (
-                  <Button icon={<UndoOutlined />} onClick={() => setReabrirConfirmOpen(true)}>
-                    Reabrir fatura
-                  </Button>
-                ) : (
-                  <Button
-                    type="primary"
-                    disabled={!fatura || fatura.valorTotal <= 0}
-                    onClick={() => setIsModalPagamentoOpen(true)}
-                  >
-                    Pagar fatura
-                  </Button>
+            <div className="invoice-toolbar">
+              <div className="invoice-meta">
+                <Text>Fechamento: {fatura ? formatDate(fatura.dataFechamento) : "-"}</Text>
+                <Text>Vencimento: {fatura ? formatDate(fatura.dataVencimento) : "-"}</Text>
+                {fatura && <Tag color={statusColor[fatura.status] ?? "default"}>{fatura.status}</Tag>}
+                {fatura?.dataPagamento && (
+                  <Text type="secondary">
+                    Paga em {formatDate(fatura.dataPagamento)}
+                    {fatura.descricaoConta ? ` · ${fatura.descricaoConta}` : ""}
+                  </Text>
                 )}
-              </Col>
-            </Row>
+              </div>
+              {fatura?.status === "Paga" ? (
+                <Button icon={<UndoOutlined />} onClick={() => setReabrirConfirmOpen(true)}>
+                  Reabrir fatura
+                </Button>
+              ) : (
+                <Button
+                  type="primary"
+                  disabled={!fatura || fatura.valorTotal <= 0}
+                  onClick={() => setIsModalPagamentoOpen(true)}
+                >
+                  Pagar fatura
+                </Button>
+              )}
+            </div>
 
             <Table
               rowKey="idParcela"

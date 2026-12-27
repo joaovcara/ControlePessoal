@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Button, Form, Input, Row, Col, Typography, ConfigProvider } from "antd";
+import { Button, Form, Input, Typography, ConfigProvider } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useLogin } from "../../contexts/LoginContext";
@@ -29,9 +29,9 @@ const SignIn: React.FC = () => {
         description="Faça login para continuar"
       >
         <Form
+          className="auth-form"
           name="login"
           initialValues={{ remember: true }}
-          style={{ padding: 20 }}
           onFinish={handleSubmit}
         >
           <Form.Item
@@ -62,18 +62,16 @@ const SignIn: React.FC = () => {
             />
           </Form.Item>
           <Form.Item>
-            <Row justify="end">
-              <Col>
-                <a onClick={() => navigate("/forgot")}>Esqueci minha senha</a>
-              </Col>
-            </Row>
+            <div className="auth-links">
+              <a onClick={() => navigate("/forgot")}>Esqueci minha senha</a>
+            </div>
           </Form.Item>
           <Form.Item>
             <Button size="large" block type="primary" htmlType="submit">
               Entrar
             </Button>
           </Form.Item>
-          <Form.Item>
+          <Form.Item className="auth-footer">
             <Text type="secondary">
               Ainda não possui conta?{" "}
               <a onClick={() => navigate("/registro")}>Registre-se</a>

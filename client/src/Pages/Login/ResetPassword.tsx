@@ -44,13 +44,9 @@ const ResetPasswordPage: React.FC = () => {
         description="Preencha os campos abaixo para redefinir sua senha"
       >
         <Form
+          className="auth-form"
           onFinish={handleSubmit}
           autoComplete="off"
-          style={{
-            maxWidth: 500,
-            margin: "0 auto",
-            width: "100%",
-          }}
         >
           <Form.Item
             name="newPassword"
@@ -74,8 +70,8 @@ const ResetPasswordPage: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item style={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button size="large" type="primary" htmlType="submit">
+          <Form.Item>
+            <Button size="large" type="primary" htmlType="submit" block>
               Redefinir Senha
             </Button>
           </Form.Item>

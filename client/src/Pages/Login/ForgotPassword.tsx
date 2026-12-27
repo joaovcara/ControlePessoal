@@ -70,14 +70,10 @@ const ForgotPassword: React.FC = () => {
         description="Qual o email da conta que você esqueceu a senha?"
       >
         <Form
+          className="auth-form"
           initialValues={{ remember: true }}
           onFinish={handleSubmit}
           autoComplete="off"
-          style={{
-            maxWidth: 500,
-            margin: "0 auto",
-            width: "100%",
-          }}
         >
           <Form.Item
             name="email"
@@ -90,15 +86,13 @@ const ForgotPassword: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item
-            style={{ display: "flex", justifyContent: "flex-end" }}
-          >
-            <Button size="large" type="primary" htmlType="submit">
+          <Form.Item>
+            <Button size="large" type="primary" htmlType="submit" block>
               Enviar
             </Button>
           </Form.Item>
 
-          <Form.Item>
+          <Form.Item className="auth-footer">
             <Text type="secondary">
               Voltar para tela de <a onClick={() => navigate("/login")}>Login</a>
             </Text>

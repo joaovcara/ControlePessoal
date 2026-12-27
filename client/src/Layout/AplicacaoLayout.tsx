@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { MenuUnfoldOutlined } from "@ant-design/icons";
-import { Button, Layout, Space, Typography, ConfigProvider } from "antd";
+import { Button, Layout, Typography, ConfigProvider } from "antd";
 import MenuUsuario from "./MenuUsuario/MenuUsuario";
 import Sidebar from "./Sidebar/Sidebar";
 import SessionRenewalModal from "../components/Modal/SessionRenewalModal";
@@ -57,16 +57,26 @@ export default function AplicacaoLayout() {
             position: isMobile ? "fixed" : "sticky",
             top: 0,
             height: "100dvh",
-            zIndex: 2,
+            zIndex: isMobile ? 30 : 2,
             transform: isMobile && collapsed ? "translateX(-100%)" : "translateX(0)",
           }}
           theme={darkMode ? "dark" : "light"}
-          collapsed={collapsed}
-          onCollapse={(collapsed) => setCollapsed(collapsed)}
+          collapsed={isMobile ? false : collapsed}
+          collapsedWidth={80}
+          onCollapse={(nextCollapsed) => setCollapsed(nextCollapsed)}
         >
           <Sidebar collapsed={collapsed} setCollapsed={setCollapsed} darkMode={darkMode} />
         </Layout.Sider>
+        {isMobile && !collapsed ? (
+          <button
+            type="button"
+            className="app-sider-backdrop"
+            aria-label="Fechar menu"
+            onClick={() => setCollapsed(true)}
+          />
+        ) : null}
         <Layout
+          className="app-main"
           style={{
             transition: "margin-left 0.3s ease",
             minWidth: 0,
@@ -80,28 +90,24 @@ export default function AplicacaoLayout() {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              gap: 12,
             }}
           >
-            {isMobile ? (
-              <Button
-                type="text"
-                icon={<MenuUnfoldOutlined />}
-                onClick={() => setCollapsed(!collapsed)}
-                aria-label="Abrir menu"
-                style={{
-                  marginLeft: !collapsed ? siderWidth : 0,
-                  fontSize: "16px",
-                  width: 44,
-                  height: 44,
-                }}
-              />
-            ) : (
-              <span />
-            )}
-            <Space size="middle" style={{ lineHeight: 0 }}>
-              <Text className="app-header-user">{isMobile && !collapsed ? "" : user ?? "Usuário"}</Text>
+            <div className="app-header-start">
+              {isMobile ? (
+                <Button
+                  className="menu-toggle"
+                  type="text"
+                  icon={<MenuUnfoldOutlined />}
+                  onClick={() => setCollapsed(!collapsed)}
+                  aria-label="Abrir menu"
+                />
+              ) : null}
+            </div>
+            <div className="app-header-end">
+              <Text className="app-header-user">{user ?? "Usuário"}</Text>
               <MenuUsuario darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
-            </Space>
+            </div>
           </Header>
           <Content
             style={{

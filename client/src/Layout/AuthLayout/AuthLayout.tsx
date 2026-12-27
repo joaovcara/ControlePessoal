@@ -1,5 +1,5 @@
 import React from "react";
-import { Col, Row, Typography, Image, Space, theme } from "antd";
+import { Col, Image, Row, Typography, theme } from "antd";
 import { publicAsset } from "../../utils/publicAsset";
 
 const { Title, Text } = Typography;
@@ -26,7 +26,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                     height: "100vh",
                     justifyContent: "center",
                     alignItems: "center",
-                    padding: "0 56px",
+                    padding: "0 48px",
                     position: "relative",
                 }}
             >
@@ -56,44 +56,11 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                     </Text>
                 </div>
             </Col>
-            <Col
-                className="auth-panel"
-                xs={24}
-                sm={24}
-                md={12}
-                style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    padding: "32px 24px",
-                    minHeight: "100vh",
-                }}
-            >
-                <Space
-                    className="auth-form-card"
-                    direction="vertical"
-                    size={20}
-                    style={{
-                        width: "100%",
-                        maxWidth: 400,
-                    }}
-                >
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexDirection: "column",
-                            width: "100%",
-                        }}
-                    >
+            <Col className="auth-panel" xs={24} sm={24} md={12}>
+                <div className="auth-form-card">
+                    <div className="auth-brand">
                         <Image
                             preview={false}
-                            style={{
-                                maxWidth: "56%",
-                                display: "block",
-                                margin: "0 auto 8px",
-                            }}
                             src={publicAsset("assets/img/logo.png?v=2")}
                         />
                         <Title style={{ color: colorTextBase, textAlign: "center", marginBottom: 4, fontWeight: 400 }} level={3}>
@@ -103,9 +70,8 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                             {description}
                         </Text>
                     </div>
-
                     {children}
-                </Space>
+                </div>
             </Col>
         </Row>
     );

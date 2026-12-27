@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from "react";
-import { Button, Col, Input, Row, Space, Typography } from "antd";
+import { useState, useEffect } from "react";
+import { Button, Input } from "antd";
 import { DownloadOutlined, PlusOutlined } from "@ant-design/icons";
 import Table, { ColumnType } from "antd/es/table";
 import ModalLayout from "../Modal/ModalLayout";
-import { useMediaQuery } from 'react-responsive';
+import PageHeader from "../../Layout/PageHeader/PageHeader";
+import { useMediaQuery } from "react-responsive";
 
 interface TableBaseProps<T = unknown> {
   pageTitle: string;
@@ -21,6 +22,7 @@ interface TableBaseProps<T = unknown> {
     icon?: React.ReactNode;
     onClick: () => void;
   };
+  toolbar?: React.ReactNode;
 }
 
 const TableBase = <T extends object>({
@@ -35,10 +37,10 @@ const TableBase = <T extends object>({
   modalWidth,
   onDownload,
   acaoExtra,
+  toolbar,
 }: TableBaseProps<T>) => {
   const [searchText, setSearchText] = useState("");
   const [filteredData, setFilteredData] = useState<T[]>(data);
-
   const isMobile = useMediaQuery({ maxWidth: 768 });
 
   useEffect(() => {
@@ -52,57 +54,67 @@ const TableBase = <T extends object>({
     );
   }, [searchText, data, columnsData]);
 
+  const actions = (
+    <div className="list-actions">
+      {acaoExtra && (
+        <Button
+          icon={acaoExtra.icon}
+          size="middle"
+          onClick={acaoExtra.onClick}
+        >
+          {acaoExtra.label}
+        </Button>
+      )}
+      <Button
+        type="primary"
+        icon={<PlusOutlined />}
+        size="middle"
+        onClick={() => setIsModalOpen(true)}
+      >
+        Novo
+      </Button>
+      <Button
+        type="default"
+        icon={<DownloadOutlined />}
+        size="middle"
+        onClick={() => onDownload()}
+        aria-label="Baixar"
+      />
+    </div>
+  );
+
+  const search = (
+    <Input.Search
+      className="list-search"
+      placeholder="Pesquisar..."
+      value={searchText}
+      onChange={(e) => setSearchText(e.target.value)}
+    />
+  );
+
+  const headerExtra = isMobile ? (
+    toolbar ?? undefined
+  ) : (
+    <div className="list-header-tools">
+      {toolbar}
+      {actions}
+      {search}
+    </div>
+  );
+
   return (
     <>
-      <Row gutter={[16, 16]} style={{ marginBottom: 20 }} justify="space-between" wrap>
-        <Col xs={24} md="auto">
-          <Space size="middle" align="center">
-            <div className="page-heading-icon">{pageIcon}</div>
-            <Typography.Title level={4} style={{ margin: 0 }}>
-              {pageTitle}
-            </Typography.Title>
-          </Space>
-        </Col>
-        <Col xs={24} md="auto">
-          <Space wrap>
-            {acaoExtra && (
-              <Button
-                icon={acaoExtra.icon}
-                size="middle"
-                onClick={acaoExtra.onClick}
-              >
-                {acaoExtra.label}
-              </Button>
-            )}
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              size="middle"
-              onClick={() => setIsModalOpen(true)}
-            >
-              Novo
-            </Button>
-            <Button
-              type="default"
-              icon={<DownloadOutlined />}
-              size="middle"
-              onClick={() => onDownload()}
-            />
-          </Space>
-        </Col>
-      </Row>
-      <Row gutter={[16, 16]} style={{ marginBottom: 10 }}>
-        <Col xs={24} md={24}>
-          <div style={{ display: "flex", justifyContent: isMobile ? "flex-start" : "flex-end" }}>
-            <Input.Search
-              placeholder="Pesquisar..."
-              value={searchText}
-              onChange={(e) => setSearchText(e.target.value)}
-              style={{ width: isMobile ? "100%" : 400 }}
-            />
-          </div>
-        </Col>
-      </Row>
+      <PageHeader
+        title={pageTitle}
+        icon={pageIcon}
+        extra={headerExtra}
+      />
+      {isMobile ? (
+        <div className="list-toolbar">
+          {actions}
+          {search}
+        </div>
+      ) : null}
       <Table<T>
         className="clean-table"
         scroll={{ x: "max-content" }}

@@ -103,7 +103,7 @@ export const authTheme: ThemeConfig = {
 export const pageGutter = (isMobile: boolean) => (isMobile ? 16 : 36);
 
 export const pageShellStyle = (isMobile: boolean): CSSProperties => ({
-  margin: isMobile ? "4px 16px 28px" : "4px 36px 40px",
+  margin: isMobile ? "12px 16px 28px" : "16px 28px 40px",
   padding: 0,
   minHeight: 280,
 });

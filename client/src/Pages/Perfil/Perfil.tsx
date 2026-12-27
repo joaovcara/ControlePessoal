@@ -19,9 +19,10 @@ import { ChangePassword, GetMe, UpdateMe } from "../../services/UsuarioService";
 import { ChangePasswordType, PerfilUpdateType, UsuarioPerfilType } from "../../Types/UsuarioType";
 import { formatDate } from "../../utils/FormatDate";
 import { pageShellStyle } from "../../styles/theme";
+import PageHeader from "../../Layout/PageHeader/PageHeader";
 
 const { Content } = Layout;
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 const Perfil: React.FC = () => {
   const [perfilForm] = Form.useForm<PerfilUpdateType>();
@@ -114,20 +115,13 @@ const Perfil: React.FC = () => {
 
   return (
     <Content className="page-shell" style={pageShellStyle(isMobile)}>
-      <Row gutter={[16, 16]} align="middle" style={{ marginBottom: 20 }}>
-        <Col>
-          <Title level={4} className="page-heading" style={{ margin: 0 }}>
-            <span className="page-heading-icon"><UserOutlined /></span> Perfil
-          </Title>
-        </Col>
-      </Row>
+      <PageHeader title="Perfil" icon={<UserOutlined />} />
 
       <Row gutter={[16, 16]}>
         <Col xs={24} lg={12}>
           <Card
             title="Dados do perfil"
-            className="surface-card"
-            style={{ height: "100%" }}
+            className="surface-card perfil-card"
           >
             <Form
               form={perfilForm}
@@ -168,7 +162,7 @@ const Perfil: React.FC = () => {
                 </Text>
               </Form.Item>
 
-              <Form.Item style={{ marginBottom: 0, textAlign: "right" }}>
+              <Form.Item className="form-submit">
                 <Button type="primary" htmlType="submit" loading={savingPerfil}>
                   Salvar
                 </Button>
@@ -180,8 +174,7 @@ const Perfil: React.FC = () => {
         <Col xs={24} lg={12}>
           <Card
             title="Alterar senha"
-            className="surface-card"
-            style={{ height: "100%" }}
+            className="surface-card perfil-card"
           >
             <Form
               form={senhaForm}
@@ -224,7 +217,7 @@ const Perfil: React.FC = () => {
                 <Input.Password prefix={<LockOutlined />} placeholder="Confirme a nova senha" />
               </Form.Item>
 
-              <Form.Item style={{ marginBottom: 0, textAlign: "right" }}>
+              <Form.Item className="form-submit">
                 <Button type="primary" htmlType="submit" loading={savingSenha}>
                   Alterar senha
                 </Button>

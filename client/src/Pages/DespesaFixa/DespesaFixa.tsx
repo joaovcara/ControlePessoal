@@ -73,14 +73,14 @@ export default function DespesaFixa({ onVoltar }: DespesaFixaProps) {
 
   return (
     <>
-      <div className="month-toolbar" style={{ paddingBottom: 0 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={onVoltar}>
-          Voltar para despesas
-        </Button>
-      </div>
       <Pagina<DespesaFixaType>
         pageTitle="Despesas Fixas"
         pageIcon={<RetweetOutlined />}
+        toolbar={
+          <Button icon={<ArrowLeftOutlined />} onClick={onVoltar}>
+            Voltar para despesas
+          </Button>
+        }
         dataSource={despesasFixas}
         columns={columns.map((col) => {
           if ("dataIndex" in col && col.dataIndex === "action") {

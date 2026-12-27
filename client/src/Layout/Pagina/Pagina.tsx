@@ -22,6 +22,7 @@ export interface PaginaProps<T extends object> {
     icon?: React.ReactNode;
     onClick: () => void;
   };
+  toolbar?: React.ReactNode;
 }
 
 export default function Pagina<T extends object>({
@@ -36,6 +37,7 @@ export default function Pagina<T extends object>({
   modalWidth, // Adicione a propriedade modalWidth
   onDownload,
   acaoExtra,
+  toolbar,
 }: PaginaProps<T>) {
   const isMobile = useMediaQuery({ maxWidth: 768 });
   const { isLoading } = useLoading();
@@ -71,6 +73,7 @@ export default function Pagina<T extends object>({
           modalWidth={modalWidth} // Passe a propriedade modalWidth
           onDownload={onDownload}
           acaoExtra={acaoExtra}
+          toolbar={toolbar}
         />
       </div>
     </Content>

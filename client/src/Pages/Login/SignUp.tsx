@@ -32,14 +32,10 @@ const SignUp: React.FC = () => {
         description="Preencha os campos abaixo para criar sua conta"
       >
         <Form
+          className="auth-form"
           initialValues={{ remember: true }}
           onFinish={handleSubmit}
           autoComplete="off"
-          style={{
-            maxWidth: 500,
-            margin: "0 auto",
-            width: "100%",
-          }}
         >
           <Form.Item<UsuarioType>
             name="nome"
@@ -104,14 +100,12 @@ const SignUp: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item
-            style={{ display: "flex", justifyContent: "flex-end" }}
-          >
-            <Button size="large" type="primary" htmlType="submit">
+          <Form.Item>
+            <Button size="large" type="primary" htmlType="submit" block>
               Cadastrar
             </Button>
           </Form.Item>
-          <Form.Item>
+          <Form.Item className="auth-footer">
             <Text type="secondary">
               Já tem uma conta?{" "}
               <a onClick={() => navigate("/login")}>Fazer login</a>
