@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
+using Core.Database;
 using Core.IoC;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -103,6 +104,10 @@ else
 }
 
 var app = builder.Build();
+
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("A string de conexão 'DefaultConnection' não foi encontrada ou está vazia nas configurações.");
+DatabaseMigrator.EnsureMigrated(connectionString);
 
 // Ler configurações do Swagger
 var swaggerSettings = builder.Configuration.GetSection("SwaggerSettings");

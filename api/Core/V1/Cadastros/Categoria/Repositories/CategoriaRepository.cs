@@ -3,14 +3,14 @@ using Core.V1.Cadastros.Categoria.Models;
 using Dapper;
 using Microsoft.Extensions.Configuration;
 using System.Data;
-using System.Data.SqlClient;
+using Npgsql;
 
 namespace Core.V1.Cadastros.Categoria.Repositories
 {
     public class CategoriaRepository : ICategoriaRepository
     {
         private readonly string _connectionString;
-        const string _databaseName = "dbo.Categoria";
+        const string _databaseName = "categoria";
 
         public CategoriaRepository(IConfiguration configuration)
         {
@@ -20,7 +20,7 @@ namespace Core.V1.Cadastros.Categoria.Repositories
 
         public async Task<int> AddAsync(CategoriaModel categoria)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"INSERT INTO {_databaseName} (Descricao, IdTipoReceitaDespesa, Ativo, Cor, Icone, UsuarioId) 
                              VALUES (@Descricao, @IdTipoReceitaDespesa, @Ativo, @Cor, @Icone, @UsuarioId)";
@@ -30,7 +30,7 @@ namespace Core.V1.Cadastros.Categoria.Repositories
 
         public async Task<int> UpdateAsync(int id, CategoriaModel categoria)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"UPDATE {_databaseName} 
                              SET Descricao = @Descricao, 
@@ -46,7 +46,7 @@ namespace Core.V1.Cadastros.Categoria.Repositories
 
         public async Task<int> DeleteAsync(int id, int usuarioId)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"DELETE FROM {_databaseName} WHERE Id = @Id AND UsuarioId = @UsuarioId";
                 return await db.ExecuteAsync(sql, new { Id = id, UsuarioId = usuarioId });
@@ -55,7 +55,7 @@ namespace Core.V1.Cadastros.Categoria.Repositories
 
         public async Task<IEnumerable<CategoriaModel>> GetAllAsync(int usuarioId)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"SELECT * FROM {_databaseName} WHERE UsuarioId = @UsuarioId";
                 return await db.QueryAsync<CategoriaModel>(sql, new { UsuarioId = usuarioId });
@@ -64,7 +64,7 @@ namespace Core.V1.Cadastros.Categoria.Repositories
 
         public async Task<CategoriaModel> GetByIdAsync(int id, int usuarioId)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var query = $@"SELECT * FROM {_databaseName} WHERE Id = @Id AND UsuarioId = @UsuarioId";
                 var categoria = await db.QueryFirstOrDefaultAsync<CategoriaModel>(query, new { Id = id, UsuarioId = usuarioId });
@@ -78,7 +78,7 @@ namespace Core.V1.Cadastros.Categoria.Repositories
 
         public async Task<IEnumerable<CategoriaModel>> GetAllByTipoReceitaDespesaAsync(string tipoReceitaDespesa, int usuarioId)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var query = $@"SELECT Categoria.* 
                                FROM {_databaseName}

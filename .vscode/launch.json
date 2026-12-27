@@ -6,9 +6,9 @@
             "type": "coreclr",
             "request": "launch",
             "preLaunchTask": "build",
-            "program": "${workspaceFolder}/api/bin/Debug/net8.0/api.dll",
+            "program": "${workspaceFolder}/api/Api/bin/Debug/net8.0/Api.dll",
             "args": [],
-            "cwd": "${workspaceFolder}/api",
+            "cwd": "${workspaceFolder}/api/Api",
             "stopAtEntry": false,
             "serverReadyAction": {
                 "action": "openExternally",

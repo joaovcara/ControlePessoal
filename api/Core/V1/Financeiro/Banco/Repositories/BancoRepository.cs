@@ -1,6 +1,5 @@
-
 using System.Data;
-using System.Data.SqlClient;
+using Npgsql;
 using Core.V1.Financeiro.Banco.Interfaces.Repositories;
 using Dapper;
 using Microsoft.Extensions.Configuration;
@@ -11,7 +10,7 @@ namespace Core.V1.Financeiro.Banco.Repositories
     public class BancoRepository : IBancoRepository
     {
         private readonly string _connectionString;
-        const string _databaseName = "dbo.Banco";
+        const string _databaseName = "banco";
 
         public BancoRepository(IConfiguration configuration)
         {
@@ -21,7 +20,7 @@ namespace Core.V1.Financeiro.Banco.Repositories
 
         public async Task<int> AddAsync(BancoModel banco)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"INSERT INTO {_databaseName} (Codigo,
                                                           Descricao, 
@@ -35,7 +34,7 @@ namespace Core.V1.Financeiro.Banco.Repositories
 
         public async Task<int> UpdateAsync(int id, BancoModel banco)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"UPDATE {_databaseName} 
                                 SET Codigo = @Codigo, 
@@ -48,7 +47,7 @@ namespace Core.V1.Financeiro.Banco.Repositories
 
         public async Task<int> DeleteAsync(int id)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"DELETE FROM {_databaseName} 
                                    WHERE Id = @Id";
@@ -58,7 +57,7 @@ namespace Core.V1.Financeiro.Banco.Repositories
 
         public async Task<IEnumerable<BancoModel>> GetAllAsync()
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var query = $@"SELECT *
                                FROM {_databaseName}";
@@ -68,7 +67,7 @@ namespace Core.V1.Financeiro.Banco.Repositories
 
         public async Task<BancoModel> GetByIdAsync(int id)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var query = $@"SELECT * FROM {_databaseName} WHERE Id = @Id";
                 var banco = await db.QueryFirstOrDefaultAsync<BancoModel>(query, new { Id = id });

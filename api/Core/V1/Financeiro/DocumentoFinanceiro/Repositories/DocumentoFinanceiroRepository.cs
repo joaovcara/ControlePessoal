@@ -2,7 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Core.V1.Financeiro.DocumentoFinanceiro.Interfaces.Repositories;
 using Core.V1.Financeiro.DocumentoFinanceiro.Models;
 using System.Data;
-using System.Data.SqlClient;
+using Npgsql;
 using Dapper;
 
 namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
@@ -10,7 +10,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
     public class DocumentoFinanceiroRepository : IDocumentoFinanceiroRepository
     {
         private readonly string _connectionString;
-        const string _databaseName = "dbo.DocumentoFinanceiro";
+        const string _databaseName = "documentofinanceiro";
 
         public DocumentoFinanceiroRepository(IConfiguration configuration)
         {
@@ -20,7 +20,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
 
         public async Task<int> AddAsync(DocumentoFinanceiroModel documentoFinanceiro)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"INSERT INTO {_databaseName} (DataDocumento, 
                                                           NumeroDocumento,
@@ -44,7 +44,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
 
         public async Task<int> UpdateAsync(int id, DocumentoFinanceiroModel documentoFinanceiro)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"UPDATE {_databaseName} 
                                 SET DataDocumento = @DataDocumento, 
@@ -62,7 +62,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
 
         public async Task<int> DeleteAsync(int id)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"DELETE FROM {_databaseName} 
                                    WHERE Id = @Id";
@@ -72,7 +72,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
 
         public async Task<IEnumerable<DocumentoFinanceiroModel>> GetAllAsync(int usuarioId, string tipoReceitaDespesa)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var query = $@"SELECT DocumentoFinanceiro.*, 
                                       Categoria.Descricao AS DescricaoCategoria,
@@ -89,7 +89,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
 
         public async Task<DocumentoFinanceiroModel> GetByIdAsync(int id, int usuarioId)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var query = $@"SELECT * FROM {_databaseName} WHERE Id = @Id AND UsuarioId = @UsuarioId";
                 var documentoFinanceiro = await db.QueryFirstOrDefaultAsync<DocumentoFinanceiroModel>(query, new { Id = id, UsuarioId = usuarioId });
@@ -103,7 +103,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
 
         public async Task<int> PagamentoAsync(int id, DocumentoFinanceiroModel documentoFinanceiro)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"UPDATE {_databaseName} 
                              SET DataPagamento = @DataPagamento,

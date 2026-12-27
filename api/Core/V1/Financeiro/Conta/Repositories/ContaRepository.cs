@@ -1,5 +1,5 @@
 using System.Data;
-using System.Data.SqlClient;
+using Npgsql;
 using Dapper;
 using Microsoft.Extensions.Configuration;
 using Core.V1.Financeiro.Conta.Models;
@@ -11,7 +11,7 @@ namespace Core.V1.Financeiro.Conta.Repositories
     public class ContaRepository : IContaRepository
     {
         private readonly string _connectionString;
-        const string _databaseName = "dbo.Conta";
+        const string _databaseName = "conta";
 
         public ContaRepository(IConfiguration configuration)
         {
@@ -21,7 +21,7 @@ namespace Core.V1.Financeiro.Conta.Repositories
 
         public async Task<int> AddAsync(ContaModel conta)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"INSERT INTO {_databaseName} (Descricao, IdTipoConta, IdBanco, Agencia, DigitoAgencia, Conta, DigitoConta, ComputaSaldo, UsuarioId)
                              VALUES (@Descricao, @IdTipoConta, @IdBanco, @Agencia, @DigitoAgencia, @Conta, @DigitoConta, @ComputaSaldo, @UsuarioId)";
@@ -31,7 +31,7 @@ namespace Core.V1.Financeiro.Conta.Repositories
 
         public async Task<int> UpdateAsync(int id, ContaModel conta)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"UPDATE {_databaseName} 
                              SET Descricao = @Descricao,
@@ -62,7 +62,7 @@ namespace Core.V1.Financeiro.Conta.Repositories
 
         public async Task<int> DeleteAsync(int id)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"DELETE FROM {_databaseName} WHERE Id = @Id";
                 return await db.ExecuteAsync(sql, new { Id = id });
@@ -71,7 +71,7 @@ namespace Core.V1.Financeiro.Conta.Repositories
 
         public async Task<ContaModel> GetByIdAsync(int id)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
                 var sql = $@"SELECT * FROM {_databaseName} WHERE Id = @Id";
                 var result = await db.QueryFirstOrDefaultAsync<ContaModel>(sql, new { Id = id });
@@ -85,13 +85,13 @@ namespace Core.V1.Financeiro.Conta.Repositories
 
         public async Task<IEnumerable<ContaModel>> GetAllAsync(int usuarioId)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
-                var sql = $@"SELECT dbo.Conta.*,
-                                    dbo.Banco.Descricao AS BancoDescricao,
-                                    dbo.Banco.Cor       AS BancoCor
+                var sql = $@"SELECT conta.*,
+                                    banco.Descricao AS BancoDescricao,
+                                    banco.Cor       AS BancoCor
                              FROM {_databaseName}
-                             LEFT JOIN dbo.Banco ON dbo.Banco.Id = dbo.Conta.IdBanco
+                             LEFT JOIN banco ON banco.Id = conta.IdBanco
                              WHERE UsuarioId = @UsuarioId";
                 return await db.QueryAsync<ContaModel>(sql, new { UsuarioId = usuarioId });
             }
@@ -99,22 +99,22 @@ namespace Core.V1.Financeiro.Conta.Repositories
 
         public async Task<IEnumerable<BancoModel>> GetBancoAsync()
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
-                var sql = $@"SELECT * FROM dbo.Banco";
+                var sql = $@"SELECT * FROM banco";
                 return await db.QueryAsync<BancoModel>(sql);
             }
         }
 
         public async Task<IEnumerable<ContaModel>> GetByUsuarioIdAsync(int usuarioId)
         {
-            using (IDbConnection db = new SqlConnection(_connectionString))
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
-                var sql = $@"SELECT dbo.Conta.*,
-                                    dbo.Banco.Descricao AS BancoDescricao,
-                                    dbo.Banco.Cor       AS BancoCor
+                var sql = $@"SELECT conta.*,
+                                    banco.Descricao AS BancoDescricao,
+                                    banco.Cor       AS BancoCor
                              FROM {_databaseName}
-                             LEFT JOIN dbo.Banco ON dbo.Banco.Id = dbo.Conta.IdBanco
+                             LEFT JOIN banco ON banco.Id = conta.IdBanco
                              WHERE UsuarioId = @UsuarioId";
                 return await db.QueryAsync<ContaModel>(sql, new { UsuarioId = usuarioId });
             }
