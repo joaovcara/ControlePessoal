@@ -27,8 +27,48 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Services
         }
 
         public async Task<int> AddAsync(DocumentoFinanceiroModel documentoFinanceiro)
-        {            
-            return await _documentoFinanceiroRepository.AddAsync(documentoFinanceiro);
+        {
+            if (documentoFinanceiro.QuantidadeParcelas.GetValueOrDefault() <= 1)
+                return await _documentoFinanceiroRepository.AddAsync(documentoFinanceiro);
+
+            var quantidadeParcelas = documentoFinanceiro.QuantidadeParcelas!.Value;
+            if (quantidadeParcelas > 60)
+                throw new InvalidOperationException("Informe no máximo 60 parcelas.");
+
+            if (documentoFinanceiro.Valor <= 0)
+                throw new InvalidOperationException("Informe um valor maior que zero.");
+
+            if (string.IsNullOrWhiteSpace(documentoFinanceiro.Descricao))
+                throw new InvalidOperationException("Informe a descrição do documento.");
+
+            var idParcelamento = Guid.NewGuid();
+            var valorParcela = Math.Round(documentoFinanceiro.Valor / quantidadeParcelas, 2, MidpointRounding.AwayFromZero);
+            var parcelas = new List<DocumentoFinanceiroModel>();
+
+            for (var numeroParcela = 1; numeroParcela <= quantidadeParcelas; numeroParcela++)
+            {
+                var valorAtual = numeroParcela == quantidadeParcelas
+                    ? documentoFinanceiro.Valor - (valorParcela * (quantidadeParcelas - 1))
+                    : valorParcela;
+
+                parcelas.Add(new DocumentoFinanceiroModel
+                {
+                    DataDocumento = documentoFinanceiro.DataDocumento,
+                    NumeroDocumento = MontarNumeroDocumento(documentoFinanceiro.NumeroDocumento, numeroParcela, quantidadeParcelas),
+                    Descricao = $"{documentoFinanceiro.Descricao.Trim()} {numeroParcela}/{quantidadeParcelas}",
+                    IdCategoria = documentoFinanceiro.IdCategoria,
+                    Valor = valorAtual,
+                    DataVencimento = CalcularVencimentoParcela(documentoFinanceiro.DataVencimento, numeroParcela),
+                    DataPagamento = null,
+                    UsuarioId = documentoFinanceiro.UsuarioId,
+                    IdParcelamento = idParcelamento,
+                    NumeroParcela = numeroParcela,
+                    TotalParcelas = quantidadeParcelas
+                });
+            }
+
+            await _documentoFinanceiroRepository.AddParceladoAsync(parcelas);
+            return quantidadeParcelas;
         }
         
         public async Task<int> UpdateAsync(int id, DocumentoFinanceiroModel documentoFinanceiro)
@@ -40,6 +80,9 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Services
             documentoFinanceiro.AjustadoManualmente = existente.IdDespesaFixa.HasValue || existente.AjustadoManualmente;
             documentoFinanceiro.DataPagamento = existente.DataPagamento;
             documentoFinanceiro.IdConta = existente.IdConta;
+            documentoFinanceiro.IdParcelamento = existente.IdParcelamento;
+            documentoFinanceiro.NumeroParcela = existente.NumeroParcela;
+            documentoFinanceiro.TotalParcelas = existente.TotalParcelas;
 
             var atualizados = await _documentoFinanceiroRepository.UpdateAsync(id, documentoFinanceiro);
 
@@ -56,7 +99,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Services
             return atualizados;
         }
 
-        public async Task<int> DeleteAsync(int id, int usuarioId)
+        public async Task<int> DeleteAsync(int id, int usuarioId, bool excluirPendentes = false)
         {
             var documento = await _documentoFinanceiroRepository.GetByIdAsync(id, usuarioId);
 
@@ -66,6 +109,22 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Services
                     documento.IdDespesaFixa.Value,
                     documento.Competencia.Value,
                     usuarioId);
+            }
+
+            if (excluirPendentes && documento.IdParcelamento.HasValue)
+            {
+                var pendentes = (await _documentoFinanceiroRepository.GetPendentesPorParcelamentoAsync(
+                    documento.IdParcelamento.Value,
+                    usuarioId)).ToList();
+
+                if (documento.DataPagamento.HasValue && pendentes.All(item => item.Id != documento.Id))
+                    pendentes.Add(documento);
+
+                var excluidos = 0;
+                foreach (var pendente in pendentes)
+                    excluidos += await _documentoFinanceiroRepository.DeleteAsync(pendente.Id);
+
+                return excluidos;
             }
 
             return await _documentoFinanceiroRepository.DeleteAsync(id);
@@ -164,6 +223,21 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Services
         private static DateTime NormalizarCompetencia(DateTime data)
         {
             return new DateTime(data.Year, data.Month, 1);
+        }
+
+        private static DateTime CalcularVencimentoParcela(DateTime primeiroVencimento, int numeroParcela)
+        {
+            var dataBase = primeiroVencimento.AddMonths(numeroParcela - 1);
+            var dia = Math.Min(primeiroVencimento.Day, DateTime.DaysInMonth(dataBase.Year, dataBase.Month));
+            return new DateTime(dataBase.Year, dataBase.Month, dia);
+        }
+
+        private static string MontarNumeroDocumento(string numeroDocumento, int numeroParcela, int totalParcelas)
+        {
+            var sufixo = $"{numeroParcela}/{totalParcelas}";
+            return string.IsNullOrWhiteSpace(numeroDocumento)
+                ? sufixo
+                : $"{numeroDocumento.Trim()}-{sufixo}";
         }
     }
 }

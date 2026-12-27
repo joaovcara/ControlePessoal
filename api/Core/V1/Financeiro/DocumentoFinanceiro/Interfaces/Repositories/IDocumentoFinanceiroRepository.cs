@@ -5,8 +5,10 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Interfaces.Repositories
     public interface IDocumentoFinanceiroRepository
     {
         Task<int> AddAsync(DocumentoFinanceiroModel documentoFinanceiro);
+        Task AddParceladoAsync(IEnumerable<DocumentoFinanceiroModel> parcelas);
         Task<int> UpdateAsync(int id, DocumentoFinanceiroModel documentoFinanceiro);
         Task<int> DeleteAsync(int id);
+        Task<IEnumerable<DocumentoFinanceiroModel>> GetPendentesPorParcelamentoAsync(Guid idParcelamento, int usuarioId);
         Task<IEnumerable<DocumentoFinanceiroModel>> GetAllAsync(int usuarioId, string tipoReceitaDespesa, DateTime? competencia = null);
         Task<DocumentoFinanceiroModel> GetByIdAsync(int id, int usuarioId);
         Task<DocumentoFinanceiroModel?> GetByIdAsync(int id);

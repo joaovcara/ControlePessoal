@@ -7,7 +7,7 @@ interface DocumentoFinanceiroContextProps {
   create: (documentoFinanceiro: DocumentoFinanceiroType) => Promise<boolean>;
   getAll: (tipoReceitaDespesa?: string, competencia?: string) => Promise<DocumentoFinanceiroType[]>;
   update: (documentoFinanceiro: DocumentoFinanceiroType) => Promise<boolean>;
-  delete: (id: number) => Promise<boolean>;
+  delete: (id: number, excluirPendentes?: boolean) => Promise<boolean>;
   pagamento: (documentoFinanceiro: DocumentoFinanceiroType) => Promise<boolean>;
   tipoDocumento?: string;
   setTipoDocumento: (tipo: string) => void;
@@ -39,7 +39,7 @@ export const DocumentoFinanceiroProvider: React.FC<DocumentoFinanceiroProviderPr
       console.error(`Erro ao criar ${tipoDocumento}:`, error);
       notification.error({
         message: "Erro",
-        description: `Erro ao criar ${tipoDocumento}!`,
+        description: error instanceof Error ? error.message : `Erro ao criar ${tipoDocumento}!`,
       });
       return false;
     }
@@ -77,9 +77,9 @@ export const DocumentoFinanceiroProvider: React.FC<DocumentoFinanceiroProviderPr
     }
   };
 
-  const deleteDocumentoFinanceiro = async (id: number): Promise<boolean> => {
+  const deleteDocumentoFinanceiro = async (id: number, excluirPendentes = false): Promise<boolean> => {
     try {
-      await Delete(id);
+      await Delete(id, excluirPendentes);
       notification.success({
         message: "Sucesso",
         description: `${tipoDocumento} deletada com sucesso`,

@@ -16,4 +16,9 @@ export interface DocumentoFinanceiroType {
   origem?: string;
   idConta?: number;
   descricaoConta?: string;
+  idParcelamento?: string;
+  numeroParcela?: number;
+  totalParcelas?: number;
+  quantidadeParcelas?: number;
+  parcelado?: boolean;
 }

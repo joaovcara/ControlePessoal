@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { FormProps } from "antd";
-import { Button, Form, Input, Select, Space, Tooltip, DatePicker, Row, Col, Typography } from "antd";
+import { Button, Form, Input, InputNumber, Select, Space, Switch, Tooltip, DatePicker, Row, Col, Typography } from "antd";
 import { CalendarOutlined, ClearOutlined } from "@ant-design/icons";
 import { DocumentoFinanceiroType } from "../../Types/DocumentoFinanceiroType";
 import { useDocumentoFinanceiro } from "../../contexts/DocumentoFinanceiroContext";
@@ -23,6 +23,9 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
   const [dataCadastro, setDataCadastro] = useState<dayjs.Dayjs | undefined>(dayjs());
   const [dataVencimento, setDataVencimento] = useState<dayjs.Dayjs | undefined>(undefined);
+  const parcelado = Form.useWatch("parcelado", form);
+  const quantidadeParcelas = Form.useWatch("quantidadeParcelas", form);
+  const valorInformado = Form.useWatch("valor", form);
 
   useEffect(() => {
     const fetchCategorias = async () => {
@@ -53,6 +56,7 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
       setDataVencimento(transformedValues.dataVencimento);
     } else {
       form.resetFields(); // Reseta os campos do formulário se não houver valores iniciais
+      form.setFieldsValue({ parcelado: false, quantidadeParcelas: 2 } as never);
     }
   }, [initialValues, form]);
 
@@ -60,6 +64,7 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
     const processedValues = {
       ...values,
       valor: parseFloat(values.valor.toString().replace(/\./g, "").replace(",", ".")),
+      quantidadeParcelas: !initialValues && values.parcelado ? Number(values.quantidadeParcelas) : undefined,
     };
 
     const success = initialValues
@@ -74,6 +79,9 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
 
   const handleLimpar = () => {
     form.resetFields();
+    if (!initialValues) {
+      form.setFieldsValue({ parcelado: false, quantidadeParcelas: 2 } as never);
+    }
   };
 
   const handleDataCadastroChange = (date: dayjs.Dayjs | null) => {
@@ -165,6 +173,42 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
         </Col>
       </Row>
 
+      {!initialValues && (
+        <>
+          <Form.Item<DocumentoFinanceiroType> label="Parcelado" name="parcelado" valuePropName="checked">
+            <Switch checkedChildren="Sim" unCheckedChildren="Não" />
+          </Form.Item>
+
+          {parcelado && (
+            <Row gutter={16}>
+              <Col xs={24} md={12}>
+                <Form.Item<DocumentoFinanceiroType>
+                  label="Quantidade de parcelas"
+                  name="quantidadeParcelas"
+                  rules={[{ required: true, message: "Informe a quantidade de parcelas!" }]}
+                >
+                  <InputNumber min={2} max={60} style={{ width: "100%" }} />
+                </Form.Item>
+              </Col>
+              <Col xs={24} md={12}>
+                <Form.Item label="Valor aproximado da parcela">
+                  <Input
+                    readOnly
+                    value={calcularValorParcela(valorInformado, quantidadeParcelas)}
+                  />
+                </Form.Item>
+              </Col>
+            </Row>
+          )}
+        </>
+      )}
+
+      {initialValues?.totalParcelas && (
+        <Form.Item label="Parcela">
+          <Input readOnly value={`${initialValues.numeroParcela}/${initialValues.totalParcelas}`} />
+        </Form.Item>
+      )}
+
       <Form.Item>
         <Space
           style={{
@@ -192,6 +236,17 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
       </Form.Item>
     </Form>
   );
+};
+
+const calcularValorParcela = (valor: unknown, quantidadeParcelas: unknown) => {
+  const quantidade = Number(quantidadeParcelas);
+  const valorTotal = parseFloat(String(valor ?? "0").replace(/\./g, "").replace(",", "."));
+
+  if (!quantidade || quantidade < 2 || Number.isNaN(valorTotal) || valorTotal <= 0) {
+    return "";
+  }
+
+  return `R$ ${(valorTotal / quantidade).toFixed(2).replace(".", ",")}`;
 };
 
 export default DocumentoFinanceiroForm;

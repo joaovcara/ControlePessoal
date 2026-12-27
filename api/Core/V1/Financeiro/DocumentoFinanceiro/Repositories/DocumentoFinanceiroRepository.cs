@@ -33,7 +33,10 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                                           IdDespesaFixa,
                                                           Competencia,
                                                           AjustadoManualmente,
-                                                          IdConta)
+                                                          IdConta,
+                                                          IdParcelamento,
+                                                          NumeroParcela,
+                                                          TotalParcelas)
                                   VALUES (@DataDocumento, 
                                           @NumeroDocumento,
                                           @Descricao,
@@ -45,8 +48,62 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                           @IdDespesaFixa,
                                           @Competencia,
                                           @AjustadoManualmente,
-                                          @IdConta)";
+                                          @IdConta,
+                                          @IdParcelamento,
+                                          @NumeroParcela,
+                                          @TotalParcelas)";
                 return await db.ExecuteAsync(sql, documentoFinanceiro);
+            }
+        }
+
+        public async Task AddParceladoAsync(IEnumerable<DocumentoFinanceiroModel> parcelas)
+        {
+            using var db = new NpgsqlConnection(_connectionString);
+            await db.OpenAsync();
+            using var transaction = await db.BeginTransactionAsync();
+
+            try
+            {
+                var sql = $@"INSERT INTO {_databaseName} (DataDocumento, 
+                                                          NumeroDocumento,
+                                                          Descricao,
+                                                          IdCategoria,
+                                                          Valor,
+                                                          DataVencimento,
+                                                          DataPagamento, 
+                                                          UsuarioId,
+                                                          IdDespesaFixa,
+                                                          Competencia,
+                                                          AjustadoManualmente,
+                                                          IdConta,
+                                                          IdParcelamento,
+                                                          NumeroParcela,
+                                                          TotalParcelas)
+                                  VALUES (@DataDocumento, 
+                                          @NumeroDocumento,
+                                          @Descricao,
+                                          @IdCategoria,
+                                          @Valor,
+                                          @DataVencimento,
+                                          @DataPagamento, 
+                                          @UsuarioId,
+                                          @IdDespesaFixa,
+                                          @Competencia,
+                                          @AjustadoManualmente,
+                                          @IdConta,
+                                          @IdParcelamento,
+                                          @NumeroParcela,
+                                          @TotalParcelas)";
+
+                foreach (var parcela in parcelas)
+                    await db.ExecuteAsync(sql, parcela, transaction);
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
         }
 
@@ -64,7 +121,10 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                     DataPagamento = @DataPagamento,
                                     UsuarioId = @UsuarioId,
                                     AjustadoManualmente = @AjustadoManualmente,
-                                    IdConta = @IdConta
+                                    IdConta = @IdConta,
+                                    IdParcelamento = @IdParcelamento,
+                                    NumeroParcela = @NumeroParcela,
+                                    TotalParcelas = @TotalParcelas
                               WHERE Id = @Id AND UsuarioId = @UsuarioId";
                 documentoFinanceiro.Id = id;
                 return await db.ExecuteAsync(sql, documentoFinanceiro);
@@ -99,6 +159,17 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                 await transaction.RollbackAsync();
                 throw;
             }
+        }
+
+        public async Task<IEnumerable<DocumentoFinanceiroModel>> GetPendentesPorParcelamentoAsync(Guid idParcelamento, int usuarioId)
+        {
+            using IDbConnection db = new NpgsqlConnection(_connectionString);
+            var sql = $@"SELECT *
+                           FROM {_databaseName}
+                          WHERE IdParcelamento = @IdParcelamento
+                            AND UsuarioId = @UsuarioId
+                            AND DataPagamento IS NULL";
+            return await db.QueryAsync<DocumentoFinanceiroModel>(sql, new { IdParcelamento = idParcelamento, UsuarioId = usuarioId });
         }
 
         public async Task<IEnumerable<DocumentoFinanceiroModel>> GetAllAsync(int usuarioId, string tipoReceitaDespesa, DateTime? competencia = null)

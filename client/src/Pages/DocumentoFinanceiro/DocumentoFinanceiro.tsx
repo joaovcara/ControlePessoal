@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Row, Col, DatePicker, Button } from "antd";
+import { Row, Col, DatePicker, Button, Modal } from "antd";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import Pagina from "../../Layout/Pagina/Pagina";
@@ -64,7 +64,14 @@ export default function DocumentoFinanceiro() {
         situacao: documentoFinanceiro.dataPagamento ? "Paga" : "Pendente",
         idDespesaFixa: documentoFinanceiro.idDespesaFixa,
         competencia: documentoFinanceiro.competencia,
-        origem: documentoFinanceiro.idDespesaFixa ? "Fixa" : "",
+        idParcelamento: documentoFinanceiro.idParcelamento,
+        numeroParcela: documentoFinanceiro.numeroParcela,
+        totalParcelas: documentoFinanceiro.totalParcelas,
+        origem: documentoFinanceiro.idDespesaFixa
+          ? "Fixa"
+          : documentoFinanceiro.totalParcelas
+            ? `${documentoFinanceiro.numeroParcela}/${documentoFinanceiro.totalParcelas}`
+            : "",
       })
     );
 
@@ -104,8 +111,8 @@ export default function DocumentoFinanceiro() {
     setIsModalOpen(true);
   };
 
-  const handleDelete = async (id: number) => {
-    await deleteDocumentoFinanceiro(id);
+  const handleDelete = async (id: number, excluirPendentes = false) => {
+    await deleteDocumentoFinanceiro(id, excluirPendentes);
     fetchDocumentoFinanceiros();
   };
 
@@ -119,10 +126,11 @@ export default function DocumentoFinanceiro() {
     setIsModalConfirmOpen(false);
   };
 
-  const handleConfirmDeleteModal = async () => {
+  const handleConfirmDeleteModal = async (excluirPendentes = false) => {
     if (documentoFinanceiroToDelete) {
-      await handleDelete(documentoFinanceiroToDelete.id!);
+      await handleDelete(documentoFinanceiroToDelete.id!, excluirPendentes);
       setIsModalConfirmOpen(false);
+      setDocumentoFinanceiroToDelete(undefined);
     }
   };
 
@@ -239,7 +247,6 @@ export default function DocumentoFinanceiro() {
         }
         dataSource={documentoFinanceiros}
         columns={columns
-          .filter((col) => !(tipoDocumento === "Receita" && "dataIndex" in col && col.dataIndex === "origem"))
           .map((col) => {
           if ("dataIndex" in col && col.dataIndex === "action") {
             return {
@@ -283,13 +290,37 @@ export default function DocumentoFinanceiro() {
             : undefined
         }
       />
-      <ModalConfirm
-        title={`Deletar ${tipoDocumento}`}
-        visible={isModalConfirmOpen}
-        onConfirm={handleConfirmDeleteModal}
-        onCancel={handleCancelDelete}
-        text={`Deseja realmente deletar a ${tipoDocumento} número ${documentoFinanceiroToDelete?.numeroDocumento ?? ""}?`}
-      />
+      {documentoFinanceiroToDelete?.idParcelamento ? (
+        <Modal
+          title={`Deletar ${tipoDocumento}`}
+          open={isModalConfirmOpen}
+          onCancel={handleCancelDelete}
+          footer={[
+            <Button key="cancel" onClick={handleCancelDelete}>
+              Cancelar
+            </Button>,
+            <Button key="one" onClick={() => handleConfirmDeleteModal(false)}>
+              Só esta parcela
+            </Button>,
+            <Button key="pending" type="primary" onClick={() => handleConfirmDeleteModal(true)}>
+              Todas as pendentes
+            </Button>,
+          ]}
+        >
+          <p>
+            Esta {tipoDocumento?.toLowerCase()} faz parte de um lançamento parcelado.
+            Deseja excluir só esta parcela ou todas as parcelas ainda pendentes?
+          </p>
+        </Modal>
+      ) : (
+        <ModalConfirm
+          title={`Deletar ${tipoDocumento}`}
+          visible={isModalConfirmOpen}
+          onConfirm={() => handleConfirmDeleteModal(false)}
+          onCancel={handleCancelDelete}
+          text={`Deseja realmente deletar a ${tipoDocumento} número ${documentoFinanceiroToDelete?.numeroDocumento ?? ""}?`}
+        />
+      )}
       <ModalLayout
         formulario={<DocumentoFinanceiroPagarForm initialValues={documentoFinanceiroPagar} onClose={handleCancelPagamento} />}
         onClose={handleCancelPagamento}

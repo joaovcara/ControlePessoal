@@ -32,9 +32,16 @@ namespace Api.Controllers
             }
             var usuarioId = int.Parse(userIdClaim.Value); 
 
-            documentoFinanceiro.UsuarioId = usuarioId;
-            await _documentoFinanceiroService.AddAsync(documentoFinanceiro);
-            return Ok(new { message = "Documento Financeiro cadastrado com sucesso!" });
+            try
+            {
+                documentoFinanceiro.UsuarioId = usuarioId;
+                await _documentoFinanceiroService.AddAsync(documentoFinanceiro);
+                return Ok(new { message = "Documento Financeiro cadastrado com sucesso!" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         /// <summary>
@@ -74,7 +81,7 @@ namespace Api.Controllers
         /// <param name="id">Id do documento financeiro a ser apagado</param>
         /// <returns>Sucesso ou erro</returns>
         [HttpDelete("delete/{id}")]
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int id, [FromQuery] bool excluirPendentes = false)
         {
             var userIdClaim = User.FindFirst("Id");
             if (userIdClaim == null)
@@ -85,7 +92,7 @@ namespace Api.Controllers
 
             try
             {
-                await _documentoFinanceiroService.DeleteAsync(id, usuarioId);
+                await _documentoFinanceiroService.DeleteAsync(id, usuarioId, excluirPendentes);
                 return Ok(new { message = "Documento Financeiro deletado com sucesso!" });
             }
             catch (KeyNotFoundException ex)

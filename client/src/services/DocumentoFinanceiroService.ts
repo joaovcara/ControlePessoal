@@ -10,8 +10,9 @@ export const Create = async (documentoFinanceiro: DocumentoFinanceiroType): Prom
   try {
     const response = await Api.post("/DocumentoFinanceiro/create", documentoFinanceiro);
     return response.data.token;
-  } catch (error) {
-    throw new Error("Erro ao criar despesa: " + error);
+  } catch (error: unknown) {
+    const mensagem = (error as { response?: { data?: string } })?.response?.data;
+    throw new Error(typeof mensagem === "string" ? mensagem : "Erro ao criar documento.");
   }
 };
 
@@ -34,9 +35,11 @@ export const Update = async (documentoFinanceiro: DocumentoFinanceiroType): Prom
  * @param id
  * @returns
  */
-export const Delete = async (id: number): Promise<unknown> => {
+export const Delete = async (id: number, excluirPendentes = false): Promise<unknown> => {
   try {
-    const response = await Api.delete(`/DocumentoFinanceiro/delete/${id}`);
+    const response = await Api.delete(`/DocumentoFinanceiro/delete/${id}`, {
+      params: excluirPendentes ? { excluirPendentes: true } : undefined,
+    });
     return response.data;
   } catch (error) {
     throw new Error("Erro ao deletar despesa: " + error);

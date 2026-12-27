@@ -89,5 +89,25 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Models
         /// Obtém ou define a descrição da conta usada na baixa
         /// </summary>
         public string? DescricaoConta { get; set; }
+
+        /// <summary>
+        /// Obtém ou define o identificador do lançamento parcelado
+        /// </summary>
+        public Guid? IdParcelamento { get; set; }
+
+        /// <summary>
+        /// Obtém ou define o número da parcela
+        /// </summary>
+        public int? NumeroParcela { get; set; }
+
+        /// <summary>
+        /// Obtém ou define o total de parcelas do lançamento
+        /// </summary>
+        public int? TotalParcelas { get; set; }
+
+        /// <summary>
+        /// Obtém ou define a quantidade de parcelas informada no cadastro
+        /// </summary>
+        public int? QuantidadeParcelas { get; set; }
     }
 }
