@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import { MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Space, Typography, ConfigProvider } from "antd";
 import MenuUsuario from "./MenuUsuario/MenuUsuario";
 import Sidebar from "./Sidebar/Sidebar";
@@ -73,10 +73,13 @@ export default function AplicacaoLayout() {
           style={{
             transition: "transform 0.3s ease",
             overflow: "hidden",
-            position: isMobile ? "fixed" : "relative",
+            position: isMobile ? "fixed" : "sticky",
+            top: 0,
+            height: "100dvh",
             zIndex: 2,
             transform: isMobile && collapsed ? "translateX(-100%)" : "translateX(0)",
           }}
+          theme={darkMode ? "dark" : "light"}
           collapsed={collapsed}
           onCollapse={(collapsed) => setCollapsed(collapsed)}
         >
@@ -85,31 +88,39 @@ export default function AplicacaoLayout() {
         <Layout
           style={{
             transition: "margin-left 0.3s ease",
+            minWidth: 0,
           }}
         >
           <Header
             style={{
               width: "100%",
               background: "transparent",
-              paddingLeft: 0,
-              paddingRight: 30,
-              paddingTop: 20,
+              paddingLeft: isMobile ? 0 : 24,
+              paddingRight: isMobile ? 16 : 30,
+              paddingTop: isMobile ? 8 : 20,
+              height: "auto",
+              lineHeight: "normal",
               display: "flex",
               alignItems: "center",
-              justifyContent: "space-between", // Alinha os itens aos extremos
+              justifyContent: "space-between",
             }}
           >
-            <Button
-              type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-              style={{
-                marginLeft: isMobile && !collapsed ? siderWidth : 0,
-                fontSize: "16px",
-                width: 64,
-                height: 64,
-              }}
-            />
+            {isMobile ? (
+              <Button
+                type="text"
+                icon={<MenuUnfoldOutlined />}
+                onClick={() => setCollapsed(!collapsed)}
+                aria-label="Abrir menu"
+                style={{
+                  marginLeft: !collapsed ? siderWidth : 0,
+                  fontSize: "16px",
+                  width: 48,
+                  height: 48,
+                }}
+              />
+            ) : (
+              <span />
+            )}
             <Space size="middle" style={{ lineHeight: 0 }}>
               <Text>{isMobile && !collapsed ? "" : user ?? "Usuário"}</Text>
               <MenuUsuario darkMode={darkMode} toggleDarkMode={toggleDarkMode} />

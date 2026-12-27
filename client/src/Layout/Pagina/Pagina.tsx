@@ -62,8 +62,9 @@ export default function Pagina<T extends object>({
     <Content
       style={{        
         padding: 10,
-        marginInline: isMobile ?  20 : 80,
-        marginTop: 20,
+        marginInline: isMobile ? 12 : 80,
+        marginTop: isMobile ? 12 : 20,
+        marginBottom: isMobile ? 16 : 0,
         minHeight: 280,
         background: colorBgContainer,
         borderRadius: borderRadiusLG,

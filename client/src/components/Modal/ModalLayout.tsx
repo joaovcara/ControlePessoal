@@ -1,5 +1,6 @@
 import React from "react";
 import { Modal } from "antd";
+import { useMediaQuery } from "react-responsive";
 
 interface ModalLayoutProps {
   open: boolean;
@@ -16,22 +17,29 @@ const ModalLayout: React.FC<ModalLayoutProps> = ({
   formulario,
   width = "50%",
 }) => {
+  const isMobile = useMediaQuery({ maxWidth: 768 });
+
   return (
     <Modal
       title={titulo}
-      centered
+      centered={!isMobile}
       footer={null}
       open={open}
       onCancel={() => onClose()}
-      width={width}
-      style={{
-        top: 0,
-        transform: 'translateY(0)',
-        margin: 0,
-        paddingTop: '10px',
-        paddingBottom: '10px',
-        overflow: 'auto',
-        maxHeight: '100vh',
+      width={isMobile ? "calc(100vw - 24px)" : width}
+      style={isMobile ? { top: 12, maxWidth: "calc(100vw - 24px)", paddingBottom: 0 } : undefined}
+      styles={{
+        content: {
+          display: "flex",
+          flexDirection: "column",
+          maxHeight: isMobile ? "calc(100dvh - 24px)" : "calc(100dvh - 48px)",
+          overflow: "hidden",
+        },
+        body: {
+          overflowX: "hidden",
+          overflowY: "auto",
+          WebkitOverflowScrolling: "touch",
+        },
       }}
     >
       {formulario}

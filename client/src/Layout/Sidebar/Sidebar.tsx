@@ -1,4 +1,6 @@
-import { Image } from "antd";
+import { Image, Button } from "antd";
+import { MenuFoldOutlined, MenuUnfoldOutlined } from "@ant-design/icons";
+import { useMediaQuery } from "react-responsive";
 import MenuPrincipal from "../MenuPrincipal/MenuPrincipal";
 import { publicAsset } from "../../utils/publicAsset";
 
@@ -9,8 +11,17 @@ interface SideMenuProps {
 }
 
 const Sidebar: React.FC<SideMenuProps> = ({ collapsed, setCollapsed, darkMode }) => {
+  const isMobile = useMediaQuery({ maxWidth: 768 });
+  const borderColor = darkMode ? "#303030" : "#f0f0f0";
+
   return (
-    <>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100%",
+      }}
+    >
       <div
         style={{
           height: 80,
@@ -18,8 +29,7 @@ const Sidebar: React.FC<SideMenuProps> = ({ collapsed, setCollapsed, darkMode })
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          position: "absolute",
-          backgroundColor: "transparent",
+          flexShrink: 0,
         }}
       >
         {collapsed ? (
@@ -38,11 +48,37 @@ const Sidebar: React.FC<SideMenuProps> = ({ collapsed, setCollapsed, darkMode })
           />
         )}
       </div>
-      <MenuPrincipal 
-        collapsed={collapsed} 
-        setCollapsed={setCollapsed} 
-      />
-    </>
+      <div style={{ flex: 1, minHeight: 0, overflow: "auto" }}>
+        <MenuPrincipal
+          collapsed={collapsed}
+          setCollapsed={setCollapsed}
+        />
+      </div>
+      <div
+        style={{
+          flexShrink: 0,
+          padding: 12,
+          borderTop: `1px solid ${borderColor}`,
+        }}
+      >
+        <Button
+          type="text"
+          block
+          icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+          onClick={() => setCollapsed(!collapsed)}
+          aria-label={collapsed ? "Expandir menu" : isMobile ? "Fechar menu" : "Recolher menu"}
+          style={{
+            height: 40,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: collapsed ? "center" : "flex-start",
+            color: darkMode ? "#ffffff" : undefined,
+          }}
+        >
+          {!collapsed && (isMobile ? "Fechar" : "Recolher")}
+        </Button>
+      </div>
+    </div>
   );
 };
 

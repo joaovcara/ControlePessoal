@@ -114,7 +114,7 @@ const Perfil: React.FC = () => {
   return (
     <Content
       style={{
-        margin: isMobile ? 20 : 80,
+        margin: isMobile ? 12 : 80,
         padding: 10,
         marginTop: 0,
         minHeight: 280,

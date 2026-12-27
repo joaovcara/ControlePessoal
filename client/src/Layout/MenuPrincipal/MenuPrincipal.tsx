@@ -26,8 +26,8 @@ const MenuPrincipal: React.FC<MenuPrincipalProps> = ({ collapsed, setCollapsed }
       items={menuItems}
       onClick={handleMenuClick}
       style={{ 
-        height: isMobile ? '100vh' : "100%",
-        paddingTop: 100,
+        height: "100%",
+        borderInlineEnd: "none",
       }}
     />
   );

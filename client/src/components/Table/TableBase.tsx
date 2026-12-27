@@ -54,8 +54,8 @@ const TableBase = <T extends object>({
 
   return (
     <>
-      <Row gutter={[16, 16]} style={{ marginBottom: 20 }} justify="space-between">
-        <Col>
+      <Row gutter={[16, 16]} style={{ marginBottom: 20 }} justify="space-between" wrap>
+        <Col xs={24} md="auto">
           <Space size="middle" align="center">
             <div style={{ fontSize: 25 }}>{pageIcon}</div>
             <Typography.Title level={4} style={{ margin: 0 }}>
@@ -63,8 +63,8 @@ const TableBase = <T extends object>({
             </Typography.Title>
           </Space>
         </Col>
-        <Col>
-          <Space>
+        <Col xs={24} md="auto">
+          <Space wrap>
             {acaoExtra && (
               <Button
                 icon={acaoExtra.icon}
@@ -116,7 +116,7 @@ const TableBase = <T extends object>({
         onClose={() => setIsModalOpen(false)}
         titulo={tituloAcaoIncluir}
         formulario={formulario}
-        width={isMobile ? "90%" : modalWidth}
+        width={modalWidth}
       />
     </>
   );

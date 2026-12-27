@@ -165,7 +165,7 @@ const Dashboard: React.FC = () => {
   return (
     <Content
       style={{
-        margin: isMobile ? 20 : 80,
+        margin: isMobile ? 12 : 80,
         padding: 10,
         marginTop: 0,
         minHeight: 280,
@@ -249,53 +249,103 @@ const Dashboard: React.FC = () => {
         </Col>
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col span={24}>
-          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <Title level={5} style={{ margin: 0 }}>
+        <Col xs={24} md={12}>
+          <Card
+            size="small"
+            style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}
+            styles={{ body: { padding: "12px 16px" } }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: contasSaldo.length > 0 ? 4 : 0 }}>
+              <Title level={5} style={{ margin: 0, whiteSpace: "nowrap" }}>
                 <BankOutlined /> Saldos das contas
               </Title>
-              <Title level={5} style={{ margin: 0 }}>
-                Total unificado: R$ {totalUnificado.toFixed(2).replace(".", ",")}
-              </Title>
+              <Text strong style={{ whiteSpace: "nowrap" }}>
+                {isMobile ? "Total" : "Total unificado"}: R$ {totalUnificado.toFixed(2).replace(".", ",")}
+              </Text>
             </div>
             {contasSaldo.length > 0 ? (
               <List
+                size="small"
+                split={false}
                 dataSource={contasSaldo}
                 renderItem={(conta) => (
-                  <List.Item>
-                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center" }}>
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <List.Item style={{ padding: "6px 0" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center", gap: 8 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
                         <div
                           style={{
                             display: "flex",
                             justifyContent: "center",
                             alignItems: "center",
                             backgroundColor: conta.idTipoConta === 1 ? "#46100e" : conta.bancoCor,
-                            width: 30,
-                            height: 30,
+                            width: 24,
+                            height: 24,
                             borderRadius: "50%",
                             color: "#fff",
+                            flexShrink: 0,
                           }}
                         >
                           {conta.idTipoConta === 1 ? Icons["Carteira"] : Icons["Banco"]}
                         </div>
-                        <div>
-                          <Text>{conta.descricao}</Text>
+                        <div style={{ minWidth: 0 }}>
+                          <Text ellipsis>{conta.descricao}</Text>
                           {!conta.computaSaldo && (
-                            <Text type="secondary" style={{ display: "block", fontSize: 12 }}>
+                            <Text type="secondary" style={{ display: "block", fontSize: 12, lineHeight: 1.2 }}>
                               Fora do total unificado
                             </Text>
                           )}
                         </div>
                       </div>
-                      <Text strong>R$ {(conta.saldo ?? 0).toFixed(2).replace(".", ",")}</Text>
+                      <Text strong style={{ whiteSpace: "nowrap" }}>R$ {(conta.saldo ?? 0).toFixed(2).replace(".", ",")}</Text>
                     </div>
                   </List.Item>
                 )}
               />
             ) : (
               <Text type="secondary">Nenhuma conta cadastrada</Text>
+            )}
+          </Card>
+        </Col>
+        <Col xs={24} md={12}>
+          <Card
+            size="small"
+            style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}
+            styles={{ body: { padding: "12px 16px" } }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: faturasDashboard.faturasAbertas.length > 0 ? 4 : 0 }}>
+              <Title style={{ color: colorBase, margin: 0 }} level={5}><CreditCardOutlined /> Faturas em aberto</Title>
+              <Text strong style={{ color: colorBase }}>
+                R$ {faturasDashboard.faturasAbertas.reduce((acc, fatura) => acc + fatura.valorTotal, 0).toFixed(2).replace(".", ",")}
+              </Text>
+            </div>
+            {faturasDashboard.faturasAbertas.length > 0 ? (
+              <List
+                size="small"
+                split={false}
+                dataSource={faturasDashboard.faturasAbertas}
+                renderItem={item => (
+                  <List.Item style={{ padding: "6px 0" }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center', gap: 8 }}>
+                      <div style={{ minWidth: 0 }}>
+                        <Text ellipsis>{item.descricaoCartao}</Text>
+                        <Text type="secondary" style={{ display: "block", fontSize: 12, lineHeight: 1.2 }}>
+                          Vence em {formatDate(item.dataVencimento)}
+                        </Text>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 6, flexShrink: 0 }}>
+                        {isVencida(item.dataVencimento) && (
+                          <Tooltip title={`Fatura vencida em ${formatDate(item.dataVencimento)}`}>
+                            <ExclamationCircleOutlined style={{ color: "#FAAD14" }} />
+                          </Tooltip>
+                        )}
+                        <Text strong style={{ whiteSpace: "nowrap" }}>R$ {item.valorTotal.toFixed(2).replace(".", ",")}</Text>
+                      </div>
+                    </div>
+                  </List.Item>
+                )}
+              />
+            ) : (
+              <Text type="secondary">Nenhuma fatura em aberto neste mês</Text>
             )}
           </Card>
         </Col>
@@ -359,42 +409,6 @@ const Dashboard: React.FC = () => {
                 </List.Item>
               )}
             />
-          </Card>
-        </Col>
-      </Row>
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col span={24}>
-          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Title style={{ color: colorBase, margin: 0 }} level={5}><CreditCardOutlined /> Faturas em aberto</Title>
-              <Title level={5} style={{ color: colorBase, margin: 0 }}>
-                R$ {faturasDashboard.faturasAbertas.reduce((acc, fatura) => acc + fatura.valorTotal, 0).toFixed(2).replace(".", ",")}
-              </Title>
-            </div>
-            {faturasDashboard.faturasAbertas.length > 0 ? (
-              <List
-                dataSource={faturasDashboard.faturasAbertas}
-                renderItem={item => (
-                  <List.Item>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
-                      <Text>{item.descricaoCartao}</Text>
-                      <div>
-                        <Tooltip title={`Vencimento em ${formatDate(item.dataVencimento)}`}>
-                          <Text>
-                            {isVencida(item.dataVencimento) && (
-                              <ExclamationCircleOutlined style={{ color: "#FAAD14" }} />
-                            )}
-                          </Text>
-                        </Tooltip>
-                        <Text strong> R$ {item.valorTotal.toFixed(2).replace(".", ",")}</Text>
-                      </div>
-                    </div>
-                  </List.Item>
-                )}
-              />
-            ) : (
-              <Text type="secondary">Nenhuma fatura em aberto neste mês</Text>
-            )}
           </Card>
         </Col>
       </Row>
