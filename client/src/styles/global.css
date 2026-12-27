@@ -348,6 +348,92 @@ html[data-theme="dark"] .ant-layout-sider .ant-btn:hover {
   max-width: 100%;
 }
 
+.list-cards {
+  display: flex;
+  flex-direction: column;
+}
+
+.list-card {
+  padding: 14px 0 12px;
+  border-bottom: var(--cp-hairline) solid var(--cp-border);
+}
+
+.list-card:first-child {
+  padding-top: 4px;
+}
+
+.list-card:last-of-type {
+  border-bottom: none;
+}
+
+.list-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.list-card-title {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 1.35;
+  color: var(--cp-text);
+  overflow-wrap: anywhere;
+}
+
+.list-card-actions {
+  flex: 0 0 auto;
+  margin-top: -4px;
+}
+
+.list-card-actions > div {
+  justify-content: flex-end !important;
+}
+
+.list-card-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin: 10px 0 0;
+}
+
+.list-card-field {
+  min-width: 0;
+}
+
+.list-card-field dt {
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.03em;
+  color: var(--cp-muted);
+}
+
+.list-card-field dd {
+  margin: 0;
+  font-weight: 300;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--cp-text);
+  overflow-wrap: anywhere;
+}
+
+.list-card-field dd > div {
+  max-width: 100%;
+}
+
+.list-cards .ant-empty {
+  margin: 28px 0 12px;
+}
+
+.list-cards-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
 .month-nav {
   display: flex;
   align-items: center;
