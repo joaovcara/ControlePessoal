@@ -5,12 +5,11 @@ import { useNavigate, useLocation } from "react-router";
 import AuthLayout from "../../Layout/AuthLayout/AuthLayout";
 import ptBR from "antd/es/locale/pt_BR";
 import { ResetPassword } from "../../services/UsuarioService";
+import { authTheme } from "../../styles/theme";
 
 const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const colorBase = "#621d7e";
-
   const handleSubmit = async (values: { email: string; newPassword: string; confirmPassword: string }) => {
     // Recupera o token e o email da URL
     let token = new URLSearchParams(location.search).get("token") || "";
@@ -38,33 +37,16 @@ const ResetPasswordPage: React.FC = () => {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-        },
-        components: {
-          Input: {
-            colorBorder: colorBase,
-          },
-          Button: {
-            colorBorder: colorBase,
-          },
-        },
-      }}
+      theme={authTheme}
     >
       <AuthLayout
         title="Redefinir Senha"
         description="Preencha os campos abaixo para redefinir sua senha"
       >
         <Form
+          className="auth-form"
           onFinish={handleSubmit}
           autoComplete="off"
-          style={{
-            maxWidth: 500,
-            margin: "0 auto",
-            width: "100%",
-          }}
         >
           <Form.Item
             name="newPassword"
@@ -88,8 +70,8 @@ const ResetPasswordPage: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item style={{ display: "flex", justifyContent: "flex-end" }}>
-            <Button size="large" type="primary" htmlType="submit">
+          <Form.Item>
+            <Button size="large" type="primary" htmlType="submit" block>
               Redefinir Senha
             </Button>
           </Form.Item>

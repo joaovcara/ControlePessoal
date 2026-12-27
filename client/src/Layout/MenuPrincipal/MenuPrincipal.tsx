@@ -28,6 +28,8 @@ const MenuPrincipal: React.FC<MenuPrincipalProps> = ({ collapsed, setCollapsed }
       style={{ 
         height: "100%",
         borderInlineEnd: "none",
+        padding: "8px 0 12px",
+        background: "transparent",
       }}
     />
   );

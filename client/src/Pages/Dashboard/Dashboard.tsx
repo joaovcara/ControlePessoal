@@ -14,12 +14,14 @@ import { Link } from "react-router";
 import { formatDate } from "../../utils/FormatDate";
 import { Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, ArcElement, Tooltip as ChartTooltip, Legend } from 'chart.js';
+import { colors, metricCardStyle, pageShellStyle } from "../../styles/theme";
+import PageHeader from "../../Layout/PageHeader/PageHeader";
 
 ChartJS.register(ArcElement, ChartTooltip, Legend);
 
 const { Title, Text } = Typography;
 const { Content } = Layout;
-const colorBase = "#621d7e";
+const colorBase = colors.primary;
 
 const Dashboard: React.FC = () => {
   const [selectedMonth, setSelectedMonth] = useState(dayjs());
@@ -163,85 +165,71 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <Content
-      style={{
-        margin: isMobile ? 12 : 80,
-        padding: 10,
-        marginTop: 0,
-        minHeight: 280,
-      }}
-    >
-      <Row gutter={[16, 16]} justify={isMobile ? "space-between" : "start"} align="middle" style={{ marginBottom: 16 }}>
-        <Col>
-          <Title level={4} style={{ margin: 0 }}><DashboardOutlined /> Dashboard</Title>
-        </Col>
-        <Col>
+    <Content className="page-shell" style={pageShellStyle(isMobile)}>
+      <PageHeader
+        title="Dashboard"
+        icon={<DashboardOutlined />}
+        extra={
           <DatePicker
+            className="month-picker"
             size="middle"
             picker="month"
             value={selectedMonth}
             onChange={handleMonthChange}
             format={(date) => {
               const monthName = date.format("MMMM/YYYY");
-              return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase(); // Primeira letra maiúscula e as demais minúsculas
+              return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
             }}
             inputReadOnly={true}
             allowClear={false}
             placeholder="Selecione o mês"
-            style={{
-              width: isMobile ? '100%' : 'auto',
-              background: colorBase,
-              color: "#FFF",
-              boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)',
-              border: "none"
-            }}
-            suffixIcon={<CalendarOutlined style={{ color: "#FFF" }} />}
+            suffixIcon={<CalendarOutlined />}
           />
-        </Col>
-      </Row>
+        }
+      />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} sm={12} md={6}>
+      <Row gutter={[12, 12]}>
+        <Col xs={12} sm={12} md={6}>
           <Link to="/receitas" style={{ display: "block", height: "100%" }}>
-            <Card style={{ background: '#4CAF50', border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
-              <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
+            <Card className="metric-card" style={metricCardStyle(colors.income)}>
+              <Title level={5} className="metric-label">
                 <DollarCircleFilled /> Receitas
               </Title>
-              <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>
+              <Title level={3} className="metric-value">
                 R$ {totalReceitasPagas.toFixed(2).replace(".", ",")}
               </Title>
             </Card>
           </Link>
         </Col>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={12} sm={12} md={6}>
           <Link to="/despesas" style={{ display: "block", height: "100%" }}>
-            <Card style={{ background: '#F44336', border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
-              <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
+            <Card className="metric-card" style={metricCardStyle(colors.expense)}>
+              <Title level={5} className="metric-label">
                 <ShoppingFilled /> Despesas
               </Title>
-              <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>
+              <Title level={3} className="metric-value">
                 R$ {totalDespesasPagas.toFixed(2).replace(".", ",")}
               </Title>
             </Card>
           </Link>
         </Col>
-        <Col xs={24} sm={12} md={6}>
-          <Card style={{ background: diferencaReceitasDespesas >= 0 ? "#2196F3" : "#FAAD14", border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
-            <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
-              <AreaChartOutlined /> Balanço Mensal
+        <Col xs={12} sm={12} md={6}>
+          <Card className="metric-card" style={metricCardStyle(diferencaReceitasDespesas >= 0 ? colors.balance : colors.warning)}>
+            <Title level={5} className="metric-label">
+              <AreaChartOutlined /> Balanço
             </Title>
-            <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>
+            <Title level={3} className="metric-value">
               R$ {(diferencaReceitasDespesas).toFixed(2).replace(".", ",")}
             </Title>
           </Card>
         </Col>
-        <Col xs={24} sm={12} md={6}>
+        <Col xs={12} sm={12} md={6}>
           <Link to="/cartoes" style={{ display: "block", height: "100%" }}>
-            <Card style={{ background: colorBase, border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
-              <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
+            <Card className="metric-card" style={metricCardStyle(colors.primary)}>
+              <Title level={5} className="metric-label">
                 <CreditCardOutlined /> Faturas do mês
               </Title>
-              <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>
+              <Title level={3} className="metric-value">
                 R$ {faturasDashboard.totalFaturas.toFixed(2).replace(".", ",")}
               </Title>
             </Card>
@@ -252,11 +240,12 @@ const Dashboard: React.FC = () => {
         <Col xs={24} md={12}>
           <Card
             size="small"
-            style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}
+            className="surface-card"
+            style={{ height: "100%" }}
             styles={{ body: { padding: "12px 16px" } }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: contasSaldo.length > 0 ? 4 : 0 }}>
-              <Title level={5} style={{ margin: 0, whiteSpace: "nowrap" }}>
+            <div className="surface-card-head" style={{ marginBottom: contasSaldo.length > 0 ? 4 : 0 }}>
+              <Title level={5} style={{ margin: 0 }}>
                 <BankOutlined /> Saldos das contas
               </Title>
               <Text strong style={{ whiteSpace: "nowrap" }}>
@@ -309,12 +298,13 @@ const Dashboard: React.FC = () => {
         <Col xs={24} md={12}>
           <Card
             size="small"
-            style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}
+            className="surface-card"
+            style={{ height: "100%" }}
             styles={{ body: { padding: "12px 16px" } }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: faturasDashboard.faturasAbertas.length > 0 ? 4 : 0 }}>
+            <div className="surface-card-head" style={{ marginBottom: faturasDashboard.faturasAbertas.length > 0 ? 4 : 0 }}>
               <Title style={{ color: colorBase, margin: 0 }} level={5}><CreditCardOutlined /> Faturas em aberto</Title>
-              <Text strong style={{ color: colorBase }}>
+              <Text strong style={{ color: colorBase, whiteSpace: "nowrap" }}>
                 R$ {faturasDashboard.faturasAbertas.reduce((acc, fatura) => acc + fatura.valorTotal, 0).toFixed(2).replace(".", ",")}
               </Text>
             </div>
@@ -352,10 +342,10 @@ const Dashboard: React.FC = () => {
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} md={12}>
-          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Title style={{ color: "#4CAF50", margin: 0 }} level={5}><DollarCircleFilled /> Receitas em Aberto</Title>
-              <Title level={5} style={{ color: "#4CAF50", margin: 0 }}>
+          <Card className="surface-card">
+            <div className="surface-card-head">
+              <Title style={{ color: colors.income, margin: 0 }} level={5}><DollarCircleFilled /> Receitas em Aberto</Title>
+              <Title level={5} style={{ color: colors.income, margin: 0 }}>
                 R$ {totalReceitasEmAberto.toFixed(2).replace(".", ",")}
               </Title>
             </div>
@@ -382,10 +372,10 @@ const Dashboard: React.FC = () => {
           </Card>
         </Col>
         <Col xs={24} md={12}>
-          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Title style={{ color: "#F44336", margin: 0 }} level={5}><ShoppingFilled /> Despesas em Aberto</Title>
-              <Title level={5} style={{ color: "#F44336", margin: 0 }}>
+          <Card className="surface-card">
+            <div className="surface-card-head">
+              <Title style={{ color: colors.expense, margin: 0 }} level={5}><ShoppingFilled /> Despesas em Aberto</Title>
+              <Title level={5} style={{ color: colors.expense, margin: 0 }}>
                 R$ {totalDespesasEmAberto.toFixed(2).replace(".", ",")}
               </Title>
             </div>
@@ -414,7 +404,7 @@ const Dashboard: React.FC = () => {
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col xs={24} md={12}>
-          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+          <Card className="surface-card">
             <Title level={5} style={{ margin: 0, marginBottom: 20 }}>Gráfico de Receitas</Title>
             {receitasPagas.length > 0 ? (
               <Doughnut data={dataReceitas} options={options} style={{ maxHeight: '450px' }} />
@@ -426,7 +416,7 @@ const Dashboard: React.FC = () => {
           </Card>
         </Col>
         <Col xs={24} md={12}>
-          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+          <Card className="surface-card">
             <Title level={5} style={{ margin: 0, marginBottom: 20 }}>Gráfico de Despesas</Title>
             {despesasPagas.length > 0 ? (
               <Doughnut data={dataDespesas} options={options} style={{ maxHeight: '450px' }} />

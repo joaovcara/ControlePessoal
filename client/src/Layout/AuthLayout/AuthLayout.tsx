@@ -1,5 +1,5 @@
 import React from "react";
-import { Col, Row, Typography, Image, Space, theme } from "antd";
+import { Col, Image, Row, Typography, theme } from "antd";
 import { publicAsset } from "../../utils/publicAsset";
 
 const { Title, Text } = Typography;
@@ -12,21 +12,21 @@ interface AuthLayoutProps {
 
 const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children }) => {
     const {
-        token: { colorBgBase, colorTextBase },
+        token: { colorTextBase },
     } = theme.useToken();
 
     return (
-        <Row style={{ backgroundColor: colorBgBase, minHeight: "100vh" }}>
+        <Row className="auth-shell">
             <Col
+                className="auth-hero"
                 xs={0}
                 sm={0}
                 md={12}
                 style={{
-                    background: "linear-gradient(0deg, rgba(0,25,42,1) 0%, rgba(98,29,126,1) 100%)",
                     height: "100vh",
                     justifyContent: "center",
                     alignItems: "center",
-                    padding: "0 50px",
+                    padding: "0 48px",
                     position: "relative",
                 }}
             >
@@ -39,70 +39,39 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                         alignItems: "center",
                     }}
                 >
-                    <Title style={{ textAlign: "center", color: "#FFF", marginTop: "8%" }} level={3}>
-                        Chegou a hora de organizar suas <span style={{ fontWeight: "bold" }}>FINANÇAS!</span>
+                    <Title style={{ textAlign: "center", color: "#FFF", marginTop: "10%", fontWeight: 400 }} level={3}>
+                        Chegou a hora de organizar suas <span style={{ fontWeight: 400 }}>FINANÇAS!</span>
                     </Title>
 
                     <Image
                         preview={false}
-                        width="65%"
+                        width="62%"
                         height="auto"
                         src={publicAsset("assets/img/img-home.png")}
-                        style={{ maxWidth: "600px" }}
+                        style={{ maxWidth: "560px" }}
                     />
 
-                    <Text style={{ color: "#FFF", textAlign: "center", marginBottom: 20 }}>
+                    <Text style={{ color: "rgba(255,255,255,0.82)", textAlign: "center", marginBottom: 28 }}>
                         &copy; {new Date().getFullYear()} Controle Pessoal. Todos os direitos reservados.
                     </Text>
                 </div>
             </Col>
-            <Col
-                xs={24}
-                sm={24}
-                md={12}
-                style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    alignItems: "center",
-                    padding: "0 20px",
-                    height: "100vh",
-                }}
-            >
-                <Space
-                    direction="vertical"
-                    style={{
-                        width: "100%",
-                        maxWidth: 400,
-                    }}
-                >
-                    <div
-                        style={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            flexDirection: "column",
-                            width: "100%",
-                        }}
-                    >
+            <Col className="auth-panel" xs={24} sm={24} md={12}>
+                <div className="auth-form-card">
+                    <div className="auth-brand">
                         <Image
                             preview={false}
-                            style={{
-                                maxWidth: "60%",
-                                display: "block",
-                                margin: "0 auto",
-                            }}
                             src={publicAsset("assets/img/logo.png?v=2")}
                         />
-                        <Title style={{ color: colorTextBase, textAlign: "center" }} level={2}>
+                        <Title style={{ color: colorTextBase, textAlign: "center", marginBottom: 4, fontWeight: 400 }} level={3}>
                             {title}
                         </Title>
                         <Text type="secondary" style={{ textAlign: "center" }}>
                             {description}
                         </Text>
                     </div>
-
                     {children}
-                </Space>
+                </div>
             </Col>
         </Row>
     );
