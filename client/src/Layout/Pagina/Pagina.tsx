@@ -16,6 +16,11 @@ export interface PaginaProps<T extends object> {
   setIsModalOpen: (open: boolean) => void; // Função para abrir/fechar o modal
   modalWidth?: string | number; // Adicione a propriedade modalWidth
   onDownload: () => void; // Função para download de dados
+  acaoExtra?: {
+    label: string;
+    icon?: React.ReactNode;
+    onClick: () => void;
+  };
 }
 
 export default function Pagina<T extends object>({
@@ -29,6 +34,7 @@ export default function Pagina<T extends object>({
   setIsModalOpen,
   modalWidth, // Adicione a propriedade modalWidth
   onDownload,
+  acaoExtra,
 }: PaginaProps<T>) {
   const {
     token: { colorBgContainer, borderRadiusLG },
@@ -76,6 +82,7 @@ export default function Pagina<T extends object>({
         setIsModalOpen={setIsModalOpen}
         modalWidth={modalWidth} // Passe a propriedade modalWidth
         onDownload={onDownload}
+        acaoExtra={acaoExtra}
       />
     </Content>
   );

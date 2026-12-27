@@ -15,6 +15,10 @@ using Core.V1.Cadastros.Categoria.Interfaces.Repositories;
 using Core.V1.Cadastros.Categoria.Repositories;
 using Core.V1.Cadastros.Categoria.Interfaces.Services;
 using Core.V1.Cadastros.Categoria.Services;
+using Core.V1.Cadastros.DespesaFixa.Interfaces.Repositories;
+using Core.V1.Cadastros.DespesaFixa.Repositories;
+using Core.V1.Cadastros.DespesaFixa.Interfaces.Services;
+using Core.V1.Cadastros.DespesaFixa.Services;
 using Core.V1.Financeiro.Conta.Interfaces.Repositories;
 using Core.V1.Financeiro.Conta.Repositories;
 using Core.V1.Financeiro.Conta.Interfaces.Services;
@@ -49,6 +53,9 @@ namespace Core.IoC
 
             services.AddScoped<ICategoriaRepository, CategoriaRepository>();
             services.AddScoped<ICategoriaService, CategoriaService>();
+
+            services.AddScoped<IDespesaFixaRepository, DespesaFixaRepository>();
+            services.AddScoped<IDespesaFixaService, DespesaFixaService>();
 
             services.AddScoped<ISendGridService, SendGridService>();
 

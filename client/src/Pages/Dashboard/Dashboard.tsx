@@ -25,22 +25,17 @@ const Dashboard: React.FC = () => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const allReceitas = await getAll("Receita");
-      const allDespesas = await getAll("Despesa");
+      const competencia = selectedMonth.startOf("month").format("YYYY-MM-DD");
+      const allReceitas = await getAll("Receita", competencia);
+      const allDespesas = await getAll("Despesa", competencia);
 
-      const filteredDespesas = allDespesas.filter((despesa) => {
-        const date = new Date(despesa.dataVencimento);
-        const selectedMonthYear = `${selectedMonth.month() + 1}-${selectedMonth.year()}`;
-        const documentMonthYear = `${date.getMonth() + 1}-${date.getFullYear()}`;
-        return documentMonthYear === selectedMonthYear;
-      });
+      const pertenceAoMes = (documento: DocumentoFinanceiroType) => {
+        const dataReferencia = documento.competencia ?? documento.dataVencimento;
+        return dataReferencia.slice(0, 7) === selectedMonth.format("YYYY-MM");
+      };
 
-      const filteredReceitas = allReceitas.filter((receita) => {
-        const date = new Date(receita.dataVencimento);
-        const selectedMonthYear = `${selectedMonth.month() + 1}-${selectedMonth.year()}`;
-        const documentMonthYear = `${date.getMonth() + 1}-${date.getFullYear()}`;
-        return documentMonthYear === selectedMonthYear;
-      });
+      const filteredDespesas = allDespesas.filter(pertenceAoMes);
+      const filteredReceitas = allReceitas.filter(pertenceAoMes);
 
       setReceitas(filteredReceitas);
       setDespesas(filteredDespesas);

@@ -16,6 +16,11 @@ interface TableBaseProps<T = unknown> {
   setIsModalOpen: (open: boolean) => void;
   modalWidth?: string | number;
   onDownload: () => void;
+  acaoExtra?: {
+    label: string;
+    icon?: React.ReactNode;
+    onClick: () => void;
+  };
 }
 
 const TableBase = <T extends object>({
@@ -29,6 +34,7 @@ const TableBase = <T extends object>({
   setIsModalOpen,
   modalWidth,
   onDownload,
+  acaoExtra,
 }: TableBaseProps<T>) => {
   const [searchText, setSearchText] = useState("");
   const [filteredData, setFilteredData] = useState<T[]>(data);
@@ -59,6 +65,15 @@ const TableBase = <T extends object>({
         </Col>
         <Col>
           <Space>
+            {acaoExtra && (
+              <Button
+                icon={acaoExtra.icon}
+                size="middle"
+                onClick={acaoExtra.onClick}
+              >
+                {acaoExtra.label}
+              </Button>
+            )}
             <Button
               type="primary"
               icon={<PlusOutlined />}

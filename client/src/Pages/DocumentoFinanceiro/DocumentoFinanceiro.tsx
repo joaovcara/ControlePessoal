@@ -3,7 +3,7 @@ import { Row, Col, DatePicker, Button } from "antd";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import Pagina from "../../Layout/Pagina/Pagina";
-import { DollarCircleOutlined, ShoppingOutlined, LeftOutlined, RightOutlined, CalendarOutlined } from "@ant-design/icons";
+import { DollarCircleOutlined, ShoppingOutlined, LeftOutlined, RightOutlined, CalendarOutlined, RetweetOutlined } from "@ant-design/icons";
 import { DocumentoFinanceiroType } from "../../Types/DocumentoFinanceiroType";
 import { useLoading } from "../../contexts/PaginaContext";
 import columns from "./DocumentoFinanceiroData";
@@ -15,6 +15,7 @@ import { formatDate } from "../../utils/FormatDate";
 import { handleDownloadCSV } from "../../utils/ExportToCsv";
 import ModalLayout from "../../components/Modal/ModalLayout";
 import DocumentoFinanceiroPagarForm from "./DocumentoFinanceiroPagarForm";
+import DespesaFixa from "../DespesaFixa/DespesaFixa";
 
 type DocumentoFinanceiroReopenType = Pick<DocumentoFinanceiroType, 'id' | 'dataPagamento' | 'valor' | 'idCategoria'>;
 const colorBase = "#621d7e";
@@ -32,15 +33,15 @@ export default function DocumentoFinanceiro() {
   const [isModalReopenOpen, setIsModalReopenOpen] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState(dayjs());
   const [documentoFinanceiroReopen, setDocumentoFinanceiroReopen] = useState<DocumentoFinanceiroType | undefined>(undefined);
+  const [mostrarDespesasFixas, setMostrarDespesasFixas] = useState(false);
 
   const fetchDocumentoFinanceiros = useCallback(async () => {
     setLoading(true);
-    const documentoFinanceiros = await getAll();
+    const competencia = selectedMonth.startOf("month").format("YYYY-MM-DD");
+    const documentoFinanceiros = await getAll(tipoDocumento, competencia);
     const filteredDocumentoFinanceiros = documentoFinanceiros.filter((documentoFinanceiro) => {
-      const date = new Date(documentoFinanceiro.dataVencimento);
-      const selectedMonthYear = `${selectedMonth.month() + 1}-${selectedMonth.year()}`;
-      const documentMonthYear = `${date.getMonth() + 1}-${date.getFullYear()}`;
-      return documentMonthYear === selectedMonthYear;
+      const dataReferencia = documentoFinanceiro.competencia ?? documentoFinanceiro.dataVencimento;
+      return dataReferencia.slice(0, 7) === selectedMonth.format("YYYY-MM");
     });
     const formattedDocumentoFinanceiros = filteredDocumentoFinanceiros.map(
       (documentoFinanceiro: DocumentoFinanceiroType) => ({
@@ -59,6 +60,9 @@ export default function DocumentoFinanceiro() {
           ? formatDate(documentoFinanceiro.dataPagamento)
           : undefined,
         situacao: documentoFinanceiro.dataPagamento ? "Paga" : "Pendente",
+        idDespesaFixa: documentoFinanceiro.idDespesaFixa,
+        competencia: documentoFinanceiro.competencia,
+        origem: documentoFinanceiro.idDespesaFixa ? "Fixa" : "",
       })
     );
 
@@ -75,7 +79,7 @@ export default function DocumentoFinanceiro() {
 
     setDocumentoFinanceiros(sortedDocumentoFinanceiros);
     setLoading(false);
-  }, [getAll, selectedMonth, setLoading]);
+  }, [getAll, selectedMonth, setLoading, tipoDocumento]);
 
   useEffect(() => {
     fetchDocumentoFinanceiros();
@@ -167,6 +171,10 @@ export default function DocumentoFinanceiro() {
     );
   };
 
+  if (mostrarDespesasFixas) {
+    return <DespesaFixa onVoltar={() => setMostrarDespesasFixas(false)} />;
+  }
+
   return (
     <>
       <Row gutter={[16, 16]} justify="center" align="middle" style={{ marginBottom: 16, overflow: "hidden", width: "100%" }}>
@@ -228,7 +236,9 @@ export default function DocumentoFinanceiro() {
           )
         }
         dataSource={documentoFinanceiros}
-        columns={columns.map((col) => {
+        columns={columns
+          .filter((col) => !(tipoDocumento === "Receita" && "dataIndex" in col && col.dataIndex === "origem"))
+          .map((col) => {
           if ("dataIndex" in col && col.dataIndex === "action") {
             return {
               ...col,
@@ -261,6 +271,15 @@ export default function DocumentoFinanceiro() {
         }}
         modalWidth="45%"
         onDownload={handleDownload}
+        acaoExtra={
+          tipoDocumento === "Despesa"
+            ? {
+                label: "Despesas fixas",
+                icon: <RetweetOutlined />,
+                onClick: () => setMostrarDespesasFixas(true),
+              }
+            : undefined
+        }
       />
       <ModalConfirm
         title={`Deletar ${tipoDocumento}`}

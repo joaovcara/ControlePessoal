@@ -69,7 +69,14 @@ namespace Api.Controllers
         [HttpDelete("delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _documentoFinanceiroService.DeleteAsync(id);
+            var userIdClaim = User.FindFirst("Id");
+            if (userIdClaim == null)
+            {
+                return Unauthorized("Usuário não autenticado.");
+            }
+            var usuarioId = int.Parse(userIdClaim.Value);
+
+            await _documentoFinanceiroService.DeleteAsync(id, usuarioId);
             return Ok(new { message = "Documento Financeiro deletado com sucesso!" });
         }
 
@@ -78,7 +85,7 @@ namespace Api.Controllers
         /// </summary>
         /// <returns>Sucesso ou erro</returns>
         [HttpGet("getAll/{tipoReceitaDespesa}")]
-        public async Task<IActionResult> GetAll(string tipoReceitaDespesa)
+        public async Task<IActionResult> GetAll(string tipoReceitaDespesa, [FromQuery] DateTime? competencia)
         {
             var userIdClaim = User.FindFirst("Id");
             if (userIdClaim == null)
@@ -87,7 +94,7 @@ namespace Api.Controllers
             }
             var usuarioId = int.Parse(userIdClaim.Value);
 
-            var documentosFinanceiros = await _documentoFinanceiroService.GetAllAsync(usuarioId, tipoReceitaDespesa);
+            var documentosFinanceiros = await _documentoFinanceiroService.GetAllAsync(usuarioId, tipoReceitaDespesa, competencia);
             return Ok(documentosFinanceiros);
         }
 

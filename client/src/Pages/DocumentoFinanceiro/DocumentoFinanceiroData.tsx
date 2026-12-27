@@ -65,6 +65,12 @@ const columns: TableColumnsType<DocumentoFinanceiroType> = [
     sorter: (a, b) => a.descricao.localeCompare(b.descricao),
   },
   {
+    title: "Origem",
+    dataIndex: "origem",
+    width: "auto",
+    sorter: (a, b) => (a.origem ?? "").localeCompare(b.origem ?? ""),
+  },
+  {
     title: "idCategoria",
     dataIndex: "idCategoria",
     width: "auto",

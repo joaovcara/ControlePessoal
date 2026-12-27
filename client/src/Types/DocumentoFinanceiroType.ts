@@ -10,4 +10,8 @@ export interface DocumentoFinanceiroType {
   valor: number;
   dataVencimento: string;
   dataPagamento?: string;
+  idDespesaFixa?: number;
+  competencia?: string;
+  ajustadoManualmente?: boolean;
+  origem?: string;
 }

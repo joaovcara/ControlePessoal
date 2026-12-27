@@ -47,9 +47,11 @@ export const Delete = async (id: number): Promise<unknown> => {
  * Função de buscar todos documentoFinanceiro
  * @returns
  */
-export const GetAll = async (tipoReceitaDespesa: string): Promise<DocumentoFinanceiroType[]> => {
+export const GetAll = async (tipoReceitaDespesa: string, competencia?: string): Promise<DocumentoFinanceiroType[]> => {
   try {
-    const response = await Api.get(`/DocumentoFinanceiro/getAll/${tipoReceitaDespesa}`);
+    const response = await Api.get(`/DocumentoFinanceiro/getAll/${tipoReceitaDespesa}`, {
+      params: competencia ? { competencia } : undefined,
+    });
     return response.data;
   } catch (error) {
     throw new Error("Erro ao recuperar despesas: " + error);

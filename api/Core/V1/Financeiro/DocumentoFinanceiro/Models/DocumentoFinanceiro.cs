@@ -63,6 +63,21 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Models
         /// <summary>
         /// Obtém ou define o Id do usuário
         /// </summary>
-        public int UsuarioId { get; set; } 
+        public int UsuarioId { get; set; }
+
+        /// <summary>
+        /// Obtém ou define o Id da despesa fixa de origem
+        /// </summary>
+        public int? IdDespesaFixa { get; set; }
+
+        /// <summary>
+        /// Obtém ou define a competência da projeção
+        /// </summary>
+        public DateTime? Competencia { get; set; }
+
+        /// <summary>
+        /// Obtém ou define se a projeção foi ajustada no mês
+        /// </summary>
+        public bool AjustadoManualmente { get; set; }
     }
 }

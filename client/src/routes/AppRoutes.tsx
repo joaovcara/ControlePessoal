@@ -25,6 +25,7 @@ import Dashboard from "../Pages/Dashboard/Dashboard";
 import ResetPasswordPage from "../Pages/Login/ResetPassword";
 import { ContaProvider } from "../contexts/ContaContext";
 import Conta from "../Pages/Conta/Conta";
+import { DespesaFixaProvider } from "../contexts/DespesaFixaContext";
 
 const AppRoutes: React.FC = () => {
   return (
@@ -114,7 +115,9 @@ const AppRoutes: React.FC = () => {
               element={
                 <DocumentoFinanceiroProvider tipoDocumento="Despesa">
                   <CategoriaProvider>
-                    <DocumentoFinanceiro />
+                    <DespesaFixaProvider>
+                      <DocumentoFinanceiro />
+                    </DespesaFixaProvider>
                   </CategoriaProvider>
                 </DocumentoFinanceiroProvider>
               }

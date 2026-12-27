@@ -6,9 +6,10 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Interfaces.Services
     {        
         Task<int> AddAsync(DocumentoFinanceiroModel documentoFinanceiro);
         Task<int> UpdateAsync(int id, DocumentoFinanceiroModel documentoFinanceiro);
-        Task<int> DeleteAsync(int id);
-        Task<IEnumerable<DocumentoFinanceiroModel>> GetAllAsync(int usuarioId, string tipoReceitaDespesa);
+        Task<int> DeleteAsync(int id, int usuarioId);
+        Task<IEnumerable<DocumentoFinanceiroModel>> GetAllAsync(int usuarioId, string tipoReceitaDespesa, DateTime? competencia = null);
         Task<DocumentoFinanceiroModel> GetByIdAsync(int id, int usuarioId);
         Task<int> PagamentoAsync(int id, DocumentoFinanceiroModel documentoFinanceiro);
+        Task GerarProjecoesAsync(int usuarioId, DateTime competencia);
     }
 }

@@ -29,7 +29,10 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                                           Valor,
                                                           DataVencimento,
                                                           DataPagamento, 
-                                                          UsuarioId)
+                                                          UsuarioId,
+                                                          IdDespesaFixa,
+                                                          Competencia,
+                                                          AjustadoManualmente)
                                   VALUES (@DataDocumento, 
                                           @NumeroDocumento,
                                           @Descricao,
@@ -37,7 +40,10 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                           @Valor,
                                           @DataVencimento,
                                           @DataPagamento, 
-                                          @UsuarioId)";
+                                          @UsuarioId,
+                                          @IdDespesaFixa,
+                                          @Competencia,
+                                          @AjustadoManualmente)";
                 return await db.ExecuteAsync(sql, documentoFinanceiro);
             }
         }
@@ -54,8 +60,10 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                     Valor = @Valor,
                                     DataVencimento = @DataVencimento,
                                     DataPagamento = @DataPagamento,
-                                    UsuarioId = @UsuarioId
+                                    UsuarioId = @UsuarioId,
+                                    AjustadoManualmente = @AjustadoManualmente
                               WHERE Id = @Id";
+                documentoFinanceiro.Id = id;
                 return await db.ExecuteAsync(sql, documentoFinanceiro);
             }
         }
@@ -70,7 +78,7 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
             }
         }
 
-        public async Task<IEnumerable<DocumentoFinanceiroModel>> GetAllAsync(int usuarioId, string tipoReceitaDespesa)
+        public async Task<IEnumerable<DocumentoFinanceiroModel>> GetAllAsync(int usuarioId, string tipoReceitaDespesa, DateTime? competencia = null)
         {
             using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
@@ -83,7 +91,24 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                INNER JOIN TipoReceitaDespesa ON TipoReceitaDespesa.Id = Categoria.IdTipoReceitaDespesa
                                WHERE TipoReceitaDespesa.Descricao = @TipoReceitaDespesa
                                AND DocumentoFinanceiro.UsuarioId = @UsuarioId";
-                return await db.QueryAsync<DocumentoFinanceiroModel>(query, new { TipoReceitaDespesa = tipoReceitaDespesa, UsuarioId = usuarioId });
+
+                if (competencia.HasValue)
+                {
+                    query += @" AND (
+                                    (DocumentoFinanceiro.Competencia IS NOT NULL AND DocumentoFinanceiro.Competencia = @Competencia)
+                                    OR (
+                                        DocumentoFinanceiro.Competencia IS NULL
+                                        AND DATE_TRUNC('month', DocumentoFinanceiro.DataVencimento) = @Competencia
+                                    )
+                               )";
+                }
+
+                return await db.QueryAsync<DocumentoFinanceiroModel>(query, new
+                {
+                    TipoReceitaDespesa = tipoReceitaDespesa,
+                    UsuarioId = usuarioId,
+                    Competencia = competencia?.Date
+                });
             }
         }
 
@@ -101,6 +126,15 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
             }
         }
 
+        public async Task<DocumentoFinanceiroModel?> GetByIdAsync(int id)
+        {
+            using (IDbConnection db = new NpgsqlConnection(_connectionString))
+            {
+                var query = $@"SELECT * FROM {_databaseName} WHERE Id = @Id";
+                return await db.QueryFirstOrDefaultAsync<DocumentoFinanceiroModel>(query, new { Id = id });
+            }
+        }
+
         public async Task<int> PagamentoAsync(int id, DocumentoFinanceiroModel documentoFinanceiro)
         {
             using (IDbConnection db = new NpgsqlConnection(_connectionString))
@@ -114,6 +148,72 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                                         Valor = documentoFinanceiro.Valor, 
                                                         UsuarioId = documentoFinanceiro.UsuarioId });
             }
+        }
+
+        public async Task<bool> ExisteProjecaoAsync(int usuarioId, int idDespesaFixa, DateTime competencia)
+        {
+            using IDbConnection db = new NpgsqlConnection(_connectionString);
+            var sql = $@"SELECT EXISTS (
+                            SELECT 1
+                              FROM {_databaseName}
+                             WHERE UsuarioId = @UsuarioId
+                               AND IdDespesaFixa = @IdDespesaFixa
+                               AND Competencia = @Competencia
+                        )";
+            return await db.ExecuteScalarAsync<bool>(sql, new
+            {
+                UsuarioId = usuarioId,
+                IdDespesaFixa = idDespesaFixa,
+                Competencia = competencia.Date
+            });
+        }
+
+        public async Task AtualizarProjecoesNaoAjustadasAsync(int usuarioId, int idDespesaFixa, string descricao, int idCategoria, decimal valor, int diaVencimento, DateTime competenciaMinima)
+        {
+            using IDbConnection db = new NpgsqlConnection(_connectionString);
+            var sql = $@"UPDATE {_databaseName}
+                            SET Descricao = @Descricao,
+                                IdCategoria = @IdCategoria,
+                                Valor = @Valor,
+                                DataVencimento = make_date(
+                                    EXTRACT(YEAR FROM Competencia)::int,
+                                    EXTRACT(MONTH FROM Competencia)::int,
+                                    LEAST(
+                                        @DiaVencimento,
+                                        EXTRACT(DAY FROM (DATE_TRUNC('month', Competencia) + INTERVAL '1 month - 1 day'))::int
+                                    )
+                                )
+                          WHERE UsuarioId = @UsuarioId
+                            AND IdDespesaFixa = @IdDespesaFixa
+                            AND DataPagamento IS NULL
+                            AND AjustadoManualmente = FALSE
+                            AND Competencia >= @CompetenciaMinima";
+            await db.ExecuteAsync(sql, new
+            {
+                UsuarioId = usuarioId,
+                IdDespesaFixa = idDespesaFixa,
+                Descricao = descricao,
+                IdCategoria = idCategoria,
+                Valor = valor,
+                DiaVencimento = diaVencimento,
+                CompetenciaMinima = competenciaMinima.Date
+            });
+        }
+
+        public async Task<int> ExcluirProjecoesPendentesAsync(int usuarioId, int idDespesaFixa, DateTime competenciaMinima)
+        {
+            using IDbConnection db = new NpgsqlConnection(_connectionString);
+            var sql = $@"DELETE FROM {_databaseName}
+                          WHERE UsuarioId = @UsuarioId
+                            AND IdDespesaFixa = @IdDespesaFixa
+                            AND DataPagamento IS NULL
+                            AND Competencia >= @CompetenciaMinima";
+            return await db.ExecuteAsync(sql, new
+            {
+                UsuarioId = usuarioId,
+                IdDespesaFixa = idDespesaFixa,
+                CompetenciaMinima = competenciaMinima.Date
+            });
         }
     }
 }

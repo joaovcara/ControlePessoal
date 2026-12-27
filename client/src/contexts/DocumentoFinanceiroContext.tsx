@@ -5,7 +5,7 @@ import { notification } from "antd";
 
 interface DocumentoFinanceiroContextProps {
   create: (documentoFinanceiro: DocumentoFinanceiroType) => Promise<boolean>;
-  getAll: (tipoReceitaDespesa?: string) => Promise<DocumentoFinanceiroType[]>;
+  getAll: (tipoReceitaDespesa?: string, competencia?: string) => Promise<DocumentoFinanceiroType[]>;
   update: (documentoFinanceiro: DocumentoFinanceiroType) => Promise<boolean>;
   delete: (id: number) => Promise<boolean>;
   pagamento: (documentoFinanceiro: DocumentoFinanceiroType) => Promise<boolean>;
@@ -45,9 +45,9 @@ export const DocumentoFinanceiroProvider: React.FC<DocumentoFinanceiroProviderPr
     }
   };
 
-  const getAll = async (tipoReceitaDespesa: string = tipoDocumento): Promise<DocumentoFinanceiroType[]> => {
+  const getAll = async (tipoReceitaDespesa: string = tipoDocumento, competencia?: string): Promise<DocumentoFinanceiroType[]> => {
     try {
-      const data = await GetAll(tipoReceitaDespesa);
+      const data = await GetAll(tipoReceitaDespesa, competencia);
       return data;
     } catch (error) {
       console.error(`Erro ao recuperar ${tipoDocumento}:`, error);
