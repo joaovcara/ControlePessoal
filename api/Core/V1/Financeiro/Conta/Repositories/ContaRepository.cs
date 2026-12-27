@@ -105,7 +105,7 @@ namespace Core.V1.Financeiro.Conta.Repositories
         {
             using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
-                var sql = $@"SELECT * FROM banco";
+                var sql = $@"SELECT * FROM banco ORDER BY codigo";
                 return await db.QueryAsync<BancoModel>(sql);
             }
         }

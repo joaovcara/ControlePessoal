@@ -13,6 +13,7 @@ INSERT INTO banco (codigo, descricao, cor) VALUES (275, '275 - BANCO REAL S.A', 
 INSERT INTO banco (codigo, descricao, cor) VALUES (318, '318 - BANCO B.M.G. S.A', '#F76000');
 INSERT INTO banco (codigo, descricao, cor) VALUES (341, '341 - BANCO ITAU S.A', '#F75F00');
 INSERT INTO banco (codigo, descricao, cor) VALUES (389, '389 - BANCO MERCANTIL DO BRASIL S.A', '#002292');
+INSERT INTO banco (codigo, descricao, cor) VALUES (413, '413 - BANCO BV S.A.', '#0A3D8F');
 INSERT INTO banco (codigo, descricao, cor) VALUES (422, '422 - BANCO SAFRA S.A', '#BDA769');
 INSERT INTO banco (codigo, descricao, cor) VALUES (477, '477 - CITIBANK N.A', '#004481');
 INSERT INTO banco (codigo, descricao, cor) VALUES (502, '502 - BANCO SANTANDER S.A', '#E50000');
