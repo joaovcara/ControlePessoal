@@ -108,7 +108,7 @@ const TableBase = <T extends object>({
         scroll={{ x: "max-content" }}
         columns={columnsData}
         dataSource={filteredData}
-        size="middle"
+        size="small"
         showSorterTooltip={{ target: "sorter-icon" }}
         pagination={{ pageSize: 10 }}
       />

@@ -18,7 +18,7 @@ export default function AplicacaoLayout() {
   const { user } = useLogin();
   const [darkMode, setDarkMode] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: 768 });
-  const siderWidth = 250;
+  const siderWidth = 232;
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");

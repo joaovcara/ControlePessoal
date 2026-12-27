@@ -39,8 +39,8 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                         alignItems: "center",
                     }}
                 >
-                    <Title style={{ textAlign: "center", color: "#FFF", marginTop: "10%", fontWeight: 500 }} level={3}>
-                        Chegou a hora de organizar suas <span style={{ fontWeight: 700 }}>FINANÇAS!</span>
+                    <Title style={{ textAlign: "center", color: "#FFF", marginTop: "10%", fontWeight: 400 }} level={3}>
+                        Chegou a hora de organizar suas <span style={{ fontWeight: 400 }}>FINANÇAS!</span>
                     </Title>
 
                     <Image
@@ -96,7 +96,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                             }}
                             src={publicAsset("assets/img/logo.png?v=2")}
                         />
-                        <Title style={{ color: colorTextBase, textAlign: "center", marginBottom: 4 }} level={3}>
+                        <Title style={{ color: colorTextBase, textAlign: "center", marginBottom: 4, fontWeight: 400 }} level={3}>
                             {title}
                         </Title>
                         <Text type="secondary" style={{ textAlign: "center" }}>

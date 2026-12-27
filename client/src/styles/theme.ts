@@ -15,13 +15,13 @@ export const colors = {
 } as const;
 
 export const surfaces = {
-  lightPage: "#f6f4f8",
+  lightPage: "#f7f6f8",
   lightCard: "#ffffff",
-  lightBorder: "#e8e1ec",
-  lightMuted: "#6f6774",
+  lightBorder: "rgba(31, 31, 31, 0.08)",
+  lightMuted: "#7a7380",
   darkPage: "#141414",
   darkCard: "#1f1f1f",
-  darkBorder: "#303030",
+  darkBorder: "rgba(255, 255, 255, 0.08)",
 } as const;
 
 export const appTheme = (darkMode: boolean): ThemeConfig => ({
@@ -31,8 +31,15 @@ export const appTheme = (darkMode: boolean): ThemeConfig => ({
     colorBgBase: darkMode ? surfaces.darkCard : surfaces.lightCard,
     colorTextBase: darkMode ? colors.white : colors.text,
     colorBorder: darkMode ? surfaces.darkBorder : surfaces.lightBorder,
-    borderRadius: 10,
+    colorBorderSecondary: darkMode ? surfaces.darkBorder : surfaces.lightBorder,
+    borderRadius: 8,
     fontFamily: "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+    fontWeightStrong: 400,
+    lineWidth: 1,
+    controlHeight: 34,
+    boxShadow: "none",
+    boxShadowSecondary: "none",
+    boxShadowTertiary: "none",
   },
   components: {
     Tooltip: {
@@ -44,23 +51,38 @@ export const appTheme = (darkMode: boolean): ThemeConfig => ({
       siderBg: darkMode ? surfaces.darkCard : surfaces.lightCard,
     },
     Menu: {
-      itemBorderRadius: 10,
-      itemMarginInline: 10,
-      itemSelectedBg: darkMode ? "rgba(98, 29, 126, 0.32)" : "rgba(98, 29, 126, 0.08)",
+      itemBorderRadius: 6,
+      itemMarginInline: 12,
+      itemHeight: 40,
+      iconSize: 15,
+      itemSelectedBg: "transparent",
       itemSelectedColor: darkMode ? colors.white : colors.primary,
-      itemHoverBg: darkMode ? "rgba(255, 255, 255, 0.06)" : "rgba(98, 29, 126, 0.05)",
+      itemHoverBg: darkMode ? "rgba(255, 255, 255, 0.04)" : "rgba(98, 29, 126, 0.04)",
+      itemColor: darkMode ? "rgba(255,255,255,0.78)" : "#5c5660",
     },
     Card: {
-      borderRadiusLG: 14,
+      borderRadiusLG: 10,
     },
     Button: {
       primaryShadow: "none",
       defaultShadow: "none",
+      fontWeight: 300,
+      contentFontSize: 13,
     },
     Table: {
-      headerBg: darkMode ? "#262626" : "#faf8fb",
-      headerColor: darkMode ? colors.white : colors.primary,
+      headerBg: "transparent",
+      headerColor: darkMode ? "rgba(255,255,255,0.72)" : surfaces.lightMuted,
+      headerSplitColor: "transparent",
       borderColor: darkMode ? surfaces.darkBorder : surfaces.lightBorder,
+      cellPaddingBlock: 12,
+      cellPaddingInline: 12,
+    },
+    Typography: {
+      fontWeightStrong: 400,
+      titleMarginBottom: 0,
+    },
+    Modal: {
+      boxShadow: "none",
     },
   },
 });
@@ -70,14 +92,18 @@ export const authTheme: ThemeConfig = {
     colorPrimary: colors.primary,
     colorInfo: colors.primary,
     colorBorder: surfaces.lightBorder,
-    borderRadius: 10,
+    borderRadius: 8,
+    fontFamily: "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
+    fontWeightStrong: 400,
+    boxShadow: "none",
+    boxShadowSecondary: "none",
   },
 };
 
-export const pageGutter = (isMobile: boolean) => (isMobile ? 12 : 28);
+export const pageGutter = (isMobile: boolean) => (isMobile ? 16 : 36);
 
 export const pageShellStyle = (isMobile: boolean): CSSProperties => ({
-  margin: isMobile ? "8px 12px 24px" : "8px 28px 32px",
+  margin: isMobile ? "4px 16px 28px" : "4px 36px 40px",
   padding: 0,
   minHeight: 280,
 });
@@ -86,7 +112,7 @@ export const surfaceCardStyle = (darkMode = false): CSSProperties => ({
   background: darkMode ? surfaces.darkCard : surfaces.lightCard,
   border: `1px solid ${darkMode ? surfaces.darkBorder : surfaces.lightBorder}`,
   boxShadow: "none",
-  borderRadius: 14,
+  borderRadius: 10,
 });
 
 export const metricCardStyle = (color: string): CSSProperties =>

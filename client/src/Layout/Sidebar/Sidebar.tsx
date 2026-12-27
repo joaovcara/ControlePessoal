@@ -12,7 +12,7 @@ interface SideMenuProps {
 
 const Sidebar: React.FC<SideMenuProps> = ({ collapsed, setCollapsed, darkMode }) => {
   const isMobile = useMediaQuery({ maxWidth: 768 });
-  const borderColor = darkMode ? "#303030" : "#f0f0f0";
+  const borderColor = darkMode ? "rgba(255, 255, 255, 0.08)" : "rgba(31, 31, 31, 0.08)";
 
   return (
     <div
