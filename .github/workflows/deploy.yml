@@ -100,7 +100,7 @@ jobs:
           PY
 
           docker compose exec -T ControlePessoal.Web \
-            sh -c "grep -q '/controle-pessoal/' /app/dist/index.html && grep -R -q '/controle-pessoal/api' /app/dist"
+            sh -c "grep -q '/controlepessoal/' /app/dist/index.html && grep -R -q '/controlepessoal/api' /app/dist"
 
       - name: Logs em caso de falha
         if: failure()
