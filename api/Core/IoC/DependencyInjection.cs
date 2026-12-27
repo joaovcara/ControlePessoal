@@ -27,6 +27,10 @@ using Core.V1.Financeiro.Banco.Interfaces.Repositories;
 using Core.V1.Financeiro.Banco.Repositories;
 using Core.V1.Financeiro.Banco.Interfaces.Services;
 using Core.V1.Financeiro.Banco.Services;
+using Core.V1.Financeiro.FluxoCaixa.Interfaces.Repositories;
+using Core.V1.Financeiro.FluxoCaixa.Repositories;
+using Core.V1.Financeiro.FluxoCaixa.Interfaces.Services;
+using Core.V1.Financeiro.FluxoCaixa.Services;
 
 namespace Core.IoC
 {
@@ -50,6 +54,9 @@ namespace Core.IoC
             
             services.AddScoped<IContaRepository, ContaRepository>();
             services.AddScoped<IContaService, ContaService>();
+
+            services.AddScoped<IFluxoCaixaRepository, FluxoCaixaRepository>();
+            services.AddScoped<IFluxoCaixaService, FluxoCaixaService>();
 
             services.AddScoped<ICategoriaRepository, CategoriaRepository>();
             services.AddScoped<ICategoriaService, CategoriaService>();

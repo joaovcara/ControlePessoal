@@ -35,6 +35,7 @@ export default function Conta() {
       conta: conta.conta,
       digitoConta: conta.digitoConta,
       computaSaldo: conta.computaSaldo,
+      saldoInicial: conta.saldoInicial ?? 0,
     }));
 
     // Ordenar inicialmente por tipo e depois por descrição

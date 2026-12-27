@@ -11,6 +11,9 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Interfaces.Repositories
         Task<DocumentoFinanceiroModel> GetByIdAsync(int id, int usuarioId);
         Task<DocumentoFinanceiroModel?> GetByIdAsync(int id);
         Task<int> PagamentoAsync(int id, DocumentoFinanceiroModel documentoFinanceiro);
+        Task BaixarAsync(int id, DocumentoFinanceiroModel documentoFinanceiro, string tipoMovimento);
+        Task ReabrirAsync(int id, int usuarioId);
+        Task<string> GetTipoReceitaDespesaAsync(int id, int usuarioId);
         Task<bool> ExisteProjecaoAsync(int usuarioId, int idDespesaFixa, DateTime competencia);
         Task AtualizarProjecoesNaoAjustadasAsync(int usuarioId, int idDespesaFixa, string descricao, int idCategoria, decimal valor, int diaVencimento, DateTime competenciaMinima);
         Task<int> ExcluirProjecoesPendentesAsync(int usuarioId, int idDespesaFixa, DateTime competenciaMinima);

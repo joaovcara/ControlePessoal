@@ -26,6 +26,7 @@ import ResetPasswordPage from "../Pages/Login/ResetPassword";
 import { ContaProvider } from "../contexts/ContaContext";
 import Conta from "../Pages/Conta/Conta";
 import { DespesaFixaProvider } from "../contexts/DespesaFixaContext";
+import FluxoCaixa from "../Pages/FluxoCaixa/FluxoCaixa";
 
 const AppRoutes: React.FC = () => {
   return (
@@ -92,7 +93,9 @@ const AppRoutes: React.FC = () => {
               path="dashboard"
               element={
                 <DocumentoFinanceiroProvider tipoDocumento="Receita">
-                  <Dashboard />
+                  <ContaProvider>
+                    <Dashboard />
+                  </ContaProvider>
                 </DocumentoFinanceiroProvider>
               }
             />
@@ -103,7 +106,9 @@ const AppRoutes: React.FC = () => {
               element={
                 <DocumentoFinanceiroProvider tipoDocumento="Receita">
                   <CategoriaProvider>
-                    <DocumentoFinanceiro />
+                    <ContaProvider>
+                      <DocumentoFinanceiro />
+                    </ContaProvider>
                   </CategoriaProvider>
                 </DocumentoFinanceiroProvider>
               }
@@ -116,7 +121,9 @@ const AppRoutes: React.FC = () => {
                 <DocumentoFinanceiroProvider tipoDocumento="Despesa">
                   <CategoriaProvider>
                     <DespesaFixaProvider>
-                      <DocumentoFinanceiro />
+                      <ContaProvider>
+                        <DocumentoFinanceiro />
+                      </ContaProvider>
                     </DespesaFixaProvider>
                   </CategoriaProvider>
                 </DocumentoFinanceiroProvider>
@@ -139,6 +146,16 @@ const AppRoutes: React.FC = () => {
               element={
                 <ContaProvider>
                   <Conta />
+                </ContaProvider>
+              }
+            />
+
+            {/* Rotas de Fluxo de Caixa */}
+            <Route
+              path="fluxo-caixa"
+              element={
+                <ContaProvider>
+                  <FluxoCaixa />
                 </ContaProvider>
               }
             />

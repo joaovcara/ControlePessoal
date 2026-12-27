@@ -59,6 +59,8 @@ export default function DocumentoFinanceiro() {
         dataPagamento: documentoFinanceiro.dataPagamento
           ? formatDate(documentoFinanceiro.dataPagamento)
           : undefined,
+        idConta: documentoFinanceiro.idConta,
+        descricaoConta: documentoFinanceiro.descricaoConta,
         situacao: documentoFinanceiro.dataPagamento ? "Paga" : "Pendente",
         idDespesaFixa: documentoFinanceiro.idDespesaFixa,
         competencia: documentoFinanceiro.competencia,

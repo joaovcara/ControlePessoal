@@ -2,7 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Card, Col, DatePicker, Row, Typography, Layout, List, Tooltip } from "antd";
 import { useDocumentoFinanceiro } from "../../contexts/DocumentoFinanceiroContext";
 import { DocumentoFinanceiroType } from "../../Types/DocumentoFinanceiroType";
-import { DollarCircleFilled, ShoppingFilled, AreaChartOutlined, DashboardOutlined, CalendarOutlined, ExclamationCircleOutlined } from "@ant-design/icons";
+import { DollarCircleFilled, ShoppingFilled, AreaChartOutlined, DashboardOutlined, CalendarOutlined, ExclamationCircleOutlined, BankOutlined } from "@ant-design/icons";
+import { useConta } from "../../contexts/ContaContext";
+import { ContaType } from "../../Types/ContaType";
+import { Icons } from "../../components/IconPicker/Icons";
 import { useMediaQuery } from 'react-responsive';
 import dayjs from "dayjs";
 import { Link } from "react-router";
@@ -21,6 +24,9 @@ const Dashboard: React.FC = () => {
   const [despesas, setDespesas] = useState<DocumentoFinanceiroType[]>([]);
   const [receitas, setReceitas] = useState<DocumentoFinanceiroType[]>([]);
   const { getAll } = useDocumentoFinanceiro();
+  const { getSaldos } = useConta();
+  const [contasSaldo, setContasSaldo] = useState<ContaType[]>([]);
+  const [totalUnificado, setTotalUnificado] = useState(0);
   const isMobile = useMediaQuery({ maxWidth: 768 });
 
   useEffect(() => {
@@ -43,6 +49,16 @@ const Dashboard: React.FC = () => {
 
     fetchData();
   }, [selectedMonth, getAll]);
+
+  useEffect(() => {
+    const fetchSaldos = async () => {
+      const saldos = await getSaldos();
+      setContasSaldo(saldos.contas ?? []);
+      setTotalUnificado(saldos.totalUnificado ?? 0);
+    };
+
+    fetchSaldos();
+  }, [getSaldos]);
 
   // Filtra receitas e despesas pagas
   const receitasPagas = receitas.filter(receita => receita.dataPagamento);
@@ -200,6 +216,58 @@ const Dashboard: React.FC = () => {
             <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>
               R$ {(diferencaReceitasDespesas).toFixed(2).replace(".", ",")}
             </Title>
+          </Card>
+        </Col>
+      </Row>
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <Col span={24}>
+          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <Title level={5} style={{ margin: 0 }}>
+                <BankOutlined /> Saldos das contas
+              </Title>
+              <Title level={5} style={{ margin: 0 }}>
+                Total unificado: R$ {totalUnificado.toFixed(2).replace(".", ",")}
+              </Title>
+            </div>
+            {contasSaldo.length > 0 ? (
+              <List
+                dataSource={contasSaldo}
+                renderItem={(conta) => (
+                  <List.Item>
+                    <div style={{ display: "flex", justifyContent: "space-between", width: "100%", alignItems: "center" }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            backgroundColor: conta.idTipoConta === 1 ? "#46100e" : conta.bancoCor,
+                            width: 30,
+                            height: 30,
+                            borderRadius: "50%",
+                            color: "#fff",
+                          }}
+                        >
+                          {conta.idTipoConta === 1 ? Icons["Carteira"] : Icons["Banco"]}
+                        </div>
+                        <div>
+                          <Text>{conta.descricao}</Text>
+                          {!conta.computaSaldo && (
+                            <Text type="secondary" style={{ display: "block", fontSize: 12 }}>
+                              Fora do total unificado
+                            </Text>
+                          )}
+                        </div>
+                      </div>
+                      <Text strong>R$ {(conta.saldo ?? 0).toFixed(2).replace(".", ",")}</Text>
+                    </div>
+                  </List.Item>
+                )}
+              />
+            ) : (
+              <Text type="secondary">Nenhuma conta cadastrada</Text>
+            )}
           </Card>
         </Col>
       </Row>

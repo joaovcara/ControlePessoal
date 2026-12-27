@@ -56,9 +56,16 @@ namespace Api.Controllers
             }
             var usuarioId = int.Parse(userIdClaim.Value);
             
-            documentoFinanceiro.UsuarioId = usuarioId;
-            await _documentoFinanceiroService.UpdateAsync(id, documentoFinanceiro);
-            return Ok(new { message = "Documento Financeiro alterado com sucesso!" });
+            try
+            {
+                documentoFinanceiro.UsuarioId = usuarioId;
+                await _documentoFinanceiroService.UpdateAsync(id, documentoFinanceiro);
+                return Ok(new { message = "Documento Financeiro alterado com sucesso!" });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         /// <summary>
@@ -76,8 +83,15 @@ namespace Api.Controllers
             }
             var usuarioId = int.Parse(userIdClaim.Value);
 
-            await _documentoFinanceiroService.DeleteAsync(id, usuarioId);
-            return Ok(new { message = "Documento Financeiro deletado com sucesso!" });
+            try
+            {
+                await _documentoFinanceiroService.DeleteAsync(id, usuarioId);
+                return Ok(new { message = "Documento Financeiro deletado com sucesso!" });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
 
         /// <summary>
@@ -137,9 +151,20 @@ namespace Api.Controllers
             }
             var usuarioId = int.Parse(userIdClaim.Value);
             
-            documentoFinanceiro.UsuarioId = usuarioId;
-            await _documentoFinanceiroService.PagamentoAsync(id, documentoFinanceiro);
-            return Ok(new { message = "Pagamento efetuado com sucesso!" });
+            try
+            {
+                documentoFinanceiro.UsuarioId = usuarioId;
+                await _documentoFinanceiroService.PagamentoAsync(id, documentoFinanceiro);
+                return Ok(new { message = "Pagamento efetuado com sucesso!" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
         }
     }
 }

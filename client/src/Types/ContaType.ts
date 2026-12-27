@@ -10,4 +10,11 @@ export interface ContaType {
   conta: number;
   digitoConta: number;
   computaSaldo: boolean;
+  saldoInicial: number;
+  saldo?: number;
+}
+
+export interface ContaSaldosType {
+  contas: ContaType[];
+  totalUnificado: number;
 }

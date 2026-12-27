@@ -81,7 +81,8 @@ export const Pagamento = async (documentoFinanceiro: DocumentoFinanceiroType): P
   try {
     const response = await Api.post(`/DocumentoFinanceiro/pagamento/${documentoFinanceiro.id}`, documentoFinanceiro);
     return response.data.token;
-  } catch (error) {
-    throw new Error("Erro ao pagar despesa: " + error);
+  } catch (error: unknown) {
+    const mensagem = (error as { response?: { data?: string } })?.response?.data;
+    throw new Error(typeof mensagem === "string" ? mensagem : "Erro ao pagar documento.");
   }
 }

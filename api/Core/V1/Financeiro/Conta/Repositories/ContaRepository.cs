@@ -23,8 +23,8 @@ namespace Core.V1.Financeiro.Conta.Repositories
         {
             using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
-                var sql = $@"INSERT INTO {_databaseName} (Descricao, IdTipoConta, IdBanco, Agencia, DigitoAgencia, Conta, DigitoConta, ComputaSaldo, UsuarioId)
-                             VALUES (@Descricao, @IdTipoConta, @IdBanco, @Agencia, @DigitoAgencia, @Conta, @DigitoConta, @ComputaSaldo, @UsuarioId)";
+                var sql = $@"INSERT INTO {_databaseName} (Descricao, IdTipoConta, IdBanco, Agencia, DigitoAgencia, Conta, DigitoConta, ComputaSaldo, SaldoInicial, UsuarioId)
+                             VALUES (@Descricao, @IdTipoConta, @IdBanco, @Agencia, @DigitoAgencia, @Conta, @DigitoConta, @ComputaSaldo, @SaldoInicial, @UsuarioId)";
                 return await db.ExecuteAsync(sql, conta);
             }
         }
@@ -42,8 +42,10 @@ namespace Core.V1.Financeiro.Conta.Repositories
                                  Conta = @Conta,
                                  DigitoConta = @DigitoConta,
                                  ComputaSaldo = @ComputaSaldo,
+                                 SaldoInicial = @SaldoInicial,
                                  UsuarioId = @UsuarioId
-                             WHERE Id = @Id";
+                             WHERE Id = @Id
+                               AND UsuarioId = @UsuarioId";
                 return await db.ExecuteAsync(sql,
                     new
                     {
@@ -55,17 +57,19 @@ namespace Core.V1.Financeiro.Conta.Repositories
                         conta.Conta,
                         conta.DigitoConta,
                         conta.ComputaSaldo,
+                        conta.SaldoInicial,
+                        conta.UsuarioId,
                         Id = id
                     });
             }
         }
 
-        public async Task<int> DeleteAsync(int id)
+        public async Task<int> DeleteAsync(int id, int usuarioId)
         {
             using (IDbConnection db = new NpgsqlConnection(_connectionString))
             {
-                var sql = $@"DELETE FROM {_databaseName} WHERE Id = @Id";
-                return await db.ExecuteAsync(sql, new { Id = id });
+                var sql = $@"DELETE FROM {_databaseName} WHERE Id = @Id AND UsuarioId = @UsuarioId";
+                return await db.ExecuteAsync(sql, new { Id = id, UsuarioId = usuarioId });
             }
         }
 
@@ -118,6 +122,32 @@ namespace Core.V1.Financeiro.Conta.Repositories
                              WHERE UsuarioId = @UsuarioId";
                 return await db.QueryAsync<ContaModel>(sql, new { UsuarioId = usuarioId });
             }
+        }
+
+        public async Task<IEnumerable<ContaSaldoModel>> GetSaldosAsync(int usuarioId)
+        {
+            using IDbConnection db = new NpgsqlConnection(_connectionString);
+            var sql = @"SELECT conta.Id,
+                               conta.Descricao,
+                               conta.IdTipoConta,
+                               COALESCE(banco.Descricao, '') AS BancoDescricao,
+                               COALESCE(banco.Cor, '') AS BancoCor,
+                               conta.ComputaSaldo,
+                               conta.SaldoInicial,
+                               conta.SaldoInicial + COALESCE(SUM(
+                                   CASE
+                                       WHEN movimentacaoconta.Tipo IN ('Receita', 'AjusteEntrada', 'TransferenciaEntrada') THEN movimentacaoconta.Valor
+                                       WHEN movimentacaoconta.Id IS NULL THEN 0
+                                       ELSE -movimentacaoconta.Valor
+                                   END
+                               ), 0) AS Saldo
+                          FROM conta
+                          LEFT JOIN banco ON banco.Id = conta.IdBanco
+                          LEFT JOIN movimentacaoconta ON movimentacaoconta.IdConta = conta.Id
+                         WHERE conta.UsuarioId = @UsuarioId
+                         GROUP BY conta.Id, conta.Descricao, conta.IdTipoConta, banco.Descricao, banco.Cor, conta.ComputaSaldo, conta.SaldoInicial
+                         ORDER BY conta.IdTipoConta, conta.Descricao";
+            return await db.QueryAsync<ContaSaldoModel>(sql, new { UsuarioId = usuarioId });
         }
     }
 }

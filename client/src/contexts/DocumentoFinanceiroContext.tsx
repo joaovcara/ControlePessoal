@@ -112,7 +112,7 @@ export const DocumentoFinanceiroProvider: React.FC<DocumentoFinanceiroProviderPr
       console.error(`Erro ao pagar ${tipoDocumento}:`, error);
       notification.error({
         message: "Erro",
-        description: `Erro ao pagar ${tipoDocumento}!`,
+        description: error instanceof Error ? error.message : `Erro ao pagar ${tipoDocumento}!`,
       });
       return false;
     }

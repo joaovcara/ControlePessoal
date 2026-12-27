@@ -32,7 +32,8 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                                           UsuarioId,
                                                           IdDespesaFixa,
                                                           Competencia,
-                                                          AjustadoManualmente)
+                                                          AjustadoManualmente,
+                                                          IdConta)
                                   VALUES (@DataDocumento, 
                                           @NumeroDocumento,
                                           @Descricao,
@@ -43,7 +44,8 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                           @UsuarioId,
                                           @IdDespesaFixa,
                                           @Competencia,
-                                          @AjustadoManualmente)";
+                                          @AjustadoManualmente,
+                                          @IdConta)";
                 return await db.ExecuteAsync(sql, documentoFinanceiro);
             }
         }
@@ -61,8 +63,9 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                                     DataVencimento = @DataVencimento,
                                     DataPagamento = @DataPagamento,
                                     UsuarioId = @UsuarioId,
-                                    AjustadoManualmente = @AjustadoManualmente
-                              WHERE Id = @Id";
+                                    AjustadoManualmente = @AjustadoManualmente,
+                                    IdConta = @IdConta
+                              WHERE Id = @Id AND UsuarioId = @UsuarioId";
                 documentoFinanceiro.Id = id;
                 return await db.ExecuteAsync(sql, documentoFinanceiro);
             }
@@ -70,11 +73,31 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
 
         public async Task<int> DeleteAsync(int id)
         {
-            using (IDbConnection db = new NpgsqlConnection(_connectionString))
+            using var db = new NpgsqlConnection(_connectionString);
+            await db.OpenAsync();
+            using var transaction = await db.BeginTransactionAsync();
+
+            try
             {
-                var sql = $@"DELETE FROM {_databaseName} 
-                                   WHERE Id = @Id";
-                return await db.ExecuteAsync(sql, new { Id = id });
+                await db.ExecuteAsync(
+                    @"DELETE FROM movimentacaoconta
+                       WHERE IdDocumentoFinanceiro = @Id",
+                    new { Id = id },
+                    transaction);
+
+                var afetados = await db.ExecuteAsync(
+                    $@"DELETE FROM {_databaseName}
+                             WHERE Id = @Id",
+                    new { Id = id },
+                    transaction);
+
+                await transaction.CommitAsync();
+                return afetados;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
             }
         }
 
@@ -85,10 +108,12 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
                 var query = $@"SELECT DocumentoFinanceiro.*, 
                                       Categoria.Descricao AS DescricaoCategoria,
                                       Categoria.Cor AS CorCategoria,
-                                      Categoria.Icone AS IconeCategoria
+                                      Categoria.Icone AS IconeCategoria,
+                                      Conta.Descricao AS DescricaoConta
                                FROM {_databaseName}
                                INNER JOIN Categoria ON DocumentoFinanceiro.IdCategoria = Categoria.Id
                                INNER JOIN TipoReceitaDespesa ON TipoReceitaDespesa.Id = Categoria.IdTipoReceitaDespesa
+                               LEFT JOIN Conta ON Conta.Id = DocumentoFinanceiro.IdConta
                                WHERE TipoReceitaDespesa.Descricao = @TipoReceitaDespesa
                                AND DocumentoFinanceiro.UsuarioId = @UsuarioId";
 
@@ -141,13 +166,120 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Repositories
             {
                 var sql = $@"UPDATE {_databaseName} 
                              SET DataPagamento = @DataPagamento,
-                                 Valor = @Valor                                    
+                                 Valor = @Valor,
+                                 IdConta = @IdConta
                              WHERE Id = @Id AND UsuarioId = @UsuarioId";
                 return await db.ExecuteAsync(sql, new { Id = id, 
                                                         DataPagamento = documentoFinanceiro.DataPagamento,
-                                                        Valor = documentoFinanceiro.Valor, 
+                                                        Valor = documentoFinanceiro.Valor,
+                                                        IdConta = documentoFinanceiro.IdConta,
                                                         UsuarioId = documentoFinanceiro.UsuarioId });
             }
+        }
+
+        public async Task BaixarAsync(int id, DocumentoFinanceiroModel documentoFinanceiro, string tipoMovimento)
+        {
+            using var db = new NpgsqlConnection(_connectionString);
+            await db.OpenAsync();
+            using var transaction = await db.BeginTransactionAsync();
+
+            try
+            {
+                var sqlDocumento = $@"UPDATE {_databaseName}
+                                         SET DataPagamento = @DataPagamento,
+                                             Valor = @Valor,
+                                             IdConta = @IdConta
+                                       WHERE Id = @Id
+                                         AND UsuarioId = @UsuarioId
+                                         AND DataPagamento IS NULL";
+
+                var atualizados = await db.ExecuteAsync(sqlDocumento, new
+                {
+                    Id = id,
+                    documentoFinanceiro.DataPagamento,
+                    documentoFinanceiro.Valor,
+                    documentoFinanceiro.IdConta,
+                    documentoFinanceiro.UsuarioId
+                }, transaction);
+
+                if (atualizados == 0)
+                    throw new InvalidOperationException("Documento não encontrado ou já baixado.");
+
+                var sqlMovimento = @"INSERT INTO movimentacaoconta
+                                        (IdConta, Data, Valor, Tipo, Descricao, IdDocumentoFinanceiro, UsuarioId)
+                                     VALUES
+                                        (@IdConta, @Data, @Valor, @Tipo, @Descricao, @IdDocumentoFinanceiro, @UsuarioId)";
+
+                await db.ExecuteAsync(sqlMovimento, new
+                {
+                    documentoFinanceiro.IdConta,
+                    Data = documentoFinanceiro.DataPagamento,
+                    documentoFinanceiro.Valor,
+                    Tipo = tipoMovimento,
+                    Descricao = documentoFinanceiro.Descricao,
+                    IdDocumentoFinanceiro = id,
+                    documentoFinanceiro.UsuarioId
+                }, transaction);
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task ReabrirAsync(int id, int usuarioId)
+        {
+            using var db = new NpgsqlConnection(_connectionString);
+            await db.OpenAsync();
+            using var transaction = await db.BeginTransactionAsync();
+
+            try
+            {
+                await db.ExecuteAsync(
+                    @"DELETE FROM movimentacaoconta
+                       WHERE IdDocumentoFinanceiro = @Id
+                         AND UsuarioId = @UsuarioId",
+                    new { Id = id, UsuarioId = usuarioId },
+                    transaction);
+
+                var atualizados = await db.ExecuteAsync(
+                    $@"UPDATE {_databaseName}
+                          SET DataPagamento = NULL,
+                              IdConta = NULL
+                        WHERE Id = @Id
+                          AND UsuarioId = @UsuarioId",
+                    new { Id = id, UsuarioId = usuarioId },
+                    transaction);
+
+                if (atualizados == 0)
+                    throw new KeyNotFoundException($"Registro com Id {id} não encontrado na base de dados {_databaseName}.");
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
+        public async Task<string> GetTipoReceitaDespesaAsync(int id, int usuarioId)
+        {
+            using IDbConnection db = new NpgsqlConnection(_connectionString);
+            var sql = $@"SELECT TipoReceitaDespesa.Descricao
+                           FROM {_databaseName}
+                           INNER JOIN Categoria ON DocumentoFinanceiro.IdCategoria = Categoria.Id
+                           INNER JOIN TipoReceitaDespesa ON TipoReceitaDespesa.Id = Categoria.IdTipoReceitaDespesa
+                          WHERE DocumentoFinanceiro.Id = @Id
+                            AND DocumentoFinanceiro.UsuarioId = @UsuarioId";
+            var tipo = await db.ExecuteScalarAsync<string>(sql, new { Id = id, UsuarioId = usuarioId });
+            if (string.IsNullOrWhiteSpace(tipo))
+                throw new KeyNotFoundException($"Registro com Id {id} não encontrado na base de dados {_databaseName}.");
+
+            return tipo;
         }
 
         public async Task<bool> ExisteProjecaoAsync(int usuarioId, int idDespesaFixa, DateTime competencia)

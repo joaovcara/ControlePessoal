@@ -53,8 +53,40 @@ namespace Api.Controllers
         [HttpDelete("delete/{id}")]
         public async Task<IActionResult> Delete(int id)
         {
-            await _contaService.DeleteAsync(id);
-            return Ok(new { message = "Conta deletada com sucesso!" });
+            var userIdClaim = User.FindFirst("Id");
+            if (userIdClaim == null)
+            {
+                return Unauthorized("Usuário não autenticado.");
+            }
+            var usuarioId = int.Parse(userIdClaim.Value);
+
+            try
+            {
+                await _contaService.DeleteAsync(id, usuarioId);
+                return Ok(new { message = "Conta deletada com sucesso!" });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+        }
+
+        [HttpGet("saldos")]
+        public async Task<IActionResult> GetSaldos()
+        {
+            var userIdClaim = User.FindFirst("Id");
+            if (userIdClaim == null)
+            {
+                return Unauthorized("Usuário não autenticado.");
+            }
+            var usuarioId = int.Parse(userIdClaim.Value);
+
+            var saldos = await _contaService.GetSaldosAsync(usuarioId);
+            return Ok(saldos);
         }
 
         [HttpGet("getAll")]

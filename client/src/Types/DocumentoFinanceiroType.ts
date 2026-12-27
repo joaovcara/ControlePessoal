@@ -14,4 +14,6 @@ export interface DocumentoFinanceiroType {
   competencia?: string;
   ajustadoManualmente?: boolean;
   origem?: string;
+  idConta?: number;
+  descricaoConta?: string;
 }

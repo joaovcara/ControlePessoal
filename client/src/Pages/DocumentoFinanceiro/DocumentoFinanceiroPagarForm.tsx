@@ -9,6 +9,8 @@ import { NumericFormat } from "react-number-format";
 import moment from "moment";
 import { CategoriaType } from "../../Types/CategoriaType";
 import { useMediaQuery } from "react-responsive";
+import { useConta } from "../../contexts/ContaContext";
+import { ContaType } from "../../Types/ContaType";
 
 const { Text } = Typography;
 
@@ -21,7 +23,9 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
   const [form] = Form.useForm<DocumentoFinanceiroType>();
   const { pagamento, tipoDocumento } = useDocumentoFinanceiro();
   const { getAllByTipoReceitaDespesa: getAllCategorias } = useCategoria();
+  const { getAll: getAllContas } = useConta();
   const [categorias, setCategorias] = useState<CategoriaType[]>([]);
+  const [contas, setContas] = useState<ContaType[]>([]);
   const isMobile = useMediaQuery({ maxWidth: 768 });
 
   useEffect(() => {
@@ -32,6 +36,15 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
 
     fetchCategorias();
   }, [getAllCategorias, tipoDocumento]);
+
+  useEffect(() => {
+    const fetchContas = async () => {
+      const contasCadastradas = await getAllContas();
+      setContas(contasCadastradas);
+    };
+
+    fetchContas();
+  }, [getAllContas]);
 
   useEffect(() => {
     if (initialValues) {
@@ -80,6 +93,7 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
         label="Data de Pagamento"
         name="dataPagamento"
         rules={[
+          { required: true, message: "Informe a data de pagamento!" },
           {
             validator: (_, value) => {
               if (value && initialValues?.dataDocumento && value.isBefore(moment(initialValues.dataDocumento, "DD/MM/YYYY"))) {
@@ -108,6 +122,20 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
           inputMode="numeric"
           placeholder="R$ 0,00"
         />
+      </Form.Item>
+
+      <Form.Item<DocumentoFinanceiroType>
+        label="Conta"
+        name="idConta"
+        rules={[{ required: true, message: "Selecione a conta!" }]}
+      >
+        <Select placeholder="Selecione a conta">
+          {contas.map((conta) => (
+            <Select.Option key={conta.id} value={conta.id}>
+              {conta.descricao}
+            </Select.Option>
+          ))}
+        </Select>
       </Form.Item>
 
       <Form.Item<DocumentoFinanceiroType> label="Categoria" name="idCategoria">

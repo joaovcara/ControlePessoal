@@ -1,6 +1,6 @@
 import { createContext, useContext, ReactNode } from "react";
-import { ContaType } from "../Types/ContaType";
-import { Create, Delete, GetAll, GetAllByTipoConta, GetBancos, Update } from "../services/ContaService";
+import { ContaSaldosType, ContaType } from "../Types/ContaType";
+import { Create, Delete, GetAll, GetAllByTipoConta, GetBancos, GetSaldos, Update } from "../services/ContaService";
 import { notification } from "antd";
 import { BancoType } from "../Types/BancoType";
 
@@ -11,6 +11,7 @@ interface ContaContextProps {
   delete: (id: number) => Promise<boolean>;
   getAllByTipoConta: (tipoConta: number) => Promise<ContaType[]>;
   getBancos: () => Promise<BancoType[]>;
+  getSaldos: () => Promise<ContaSaldosType>;
 }
 
 const ContaContext = createContext<ContaContextProps | undefined>(undefined);
@@ -99,7 +100,7 @@ export const ContaProvider = ({ children }: { children: ReactNode }) => {
       console.error("Erro ao deletar Conta:", error);
       notification.error({
         message: "Erro",
-        description: "Erro ao deletar Conta!",
+        description: error instanceof Error ? error.message : "Erro ao deletar Conta!",
       });
       return false;
     }
@@ -120,10 +121,22 @@ export const ContaProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
+  const getSaldos = async (): Promise<ContaSaldosType> => {
+    try {
+      return await GetSaldos();
+    } catch (error) {
+      console.error("Erro ao recuperar saldos:", error);
+      notification.error({
+        message: "Erro",
+        description: "Erro ao recuperar saldos!",
+      });
+      return { contas: [], totalUnificado: 0 };
+    }
+  };
 
   return (
     <ContaContext.Provider
-      value={{ create, getAll, update, delete: deletecategoria, getAllByTipoConta, getBancos }}
+      value={{ create, getAll, update, delete: deletecategoria, getAllByTipoConta, getBancos, getSaldos }}
     >
       {children}
     </ContaContext.Provider>

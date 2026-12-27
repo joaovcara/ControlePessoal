@@ -72,6 +72,13 @@ const columns: TableColumnsType<ContaType> = [
     sorter: (a, b) => (a.digitoConta ?? "") - (b.digitoConta ?? 0),
   },
   {
+    title: "Saldo inicial",
+    dataIndex: "saldoInicial",
+    width: "auto",
+    sorter: (a, b) => (a.saldoInicial ?? 0) - (b.saldoInicial ?? 0),
+    render: (value: number) => (`R$ ${(value ?? 0).toFixed(2)}`).replace(".", ","),
+  },
+  {
     title: "Computa Saldo",
     dataIndex: "computaSaldo",
     width: "auto",

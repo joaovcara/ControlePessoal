@@ -15,6 +15,7 @@ namespace Core.V1.Financeiro.Conta.Models
         public int? Conta { get; set; }
         public int? DigitoConta { get; set; }
         public bool ComputaSaldo { get; set; }
+        public decimal SaldoInicial { get; set; }
         public int UsuarioId { get; set; }
     }
 }

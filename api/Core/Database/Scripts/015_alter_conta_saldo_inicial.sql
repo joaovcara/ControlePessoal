@@ -1,0 +1,2 @@
+ALTER TABLE conta
+    ADD COLUMN saldoinicial NUMERIC(14, 2) NOT NULL DEFAULT 0;

@@ -79,5 +79,15 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Models
         /// Obtém ou define se a projeção foi ajustada no mês
         /// </summary>
         public bool AjustadoManualmente { get; set; }
+
+        /// <summary>
+        /// Obtém ou define o Id da conta usada na baixa
+        /// </summary>
+        public int? IdConta { get; set; }
+
+        /// <summary>
+        /// Obtém ou define a descrição da conta usada na baixa
+        /// </summary>
+        public string? DescricaoConta { get; set; }
     }
 }

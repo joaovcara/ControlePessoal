@@ -1,4 +1,4 @@
-import { ContaType } from "../Types/ContaType";
+import { ContaSaldosType, ContaType } from "../Types/ContaType";
 import { BancoType } from "../Types/BancoType";
 import Api from "./Api";
 
@@ -39,8 +39,9 @@ export const Delete = async (id: number): Promise<unknown> => {
   try {
     const response = await Api.delete(`/Conta/delete/${id}`);
     return response.data;
-  } catch (error) {
-    throw new Error("Erro ao recuperar contas: " + error);
+  } catch (error: unknown) {
+    const mensagem = (error as { response?: { data?: string } })?.response?.data;
+    throw new Error(typeof mensagem === "string" ? mensagem : "Erro ao deletar conta.");
   }
 };
 
@@ -94,5 +95,14 @@ export const GetById = async (id: number): Promise<ContaType> => {
     return response.data;
   } catch (error) {
     throw new Error("Erro ao recuperar conta: " + error);
+  }
+};
+
+export const GetSaldos = async (): Promise<ContaSaldosType> => {
+  try {
+    const response = await Api.get("/Conta/saldos");
+    return response.data;
+  } catch (error) {
+    throw new Error("Erro ao recuperar saldos: " + error);
   }
 };

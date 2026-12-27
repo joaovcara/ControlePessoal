@@ -17,6 +17,7 @@ import { ContaType } from "../../Types/ContaType";
 import { useConta } from "../../contexts/ContaContext";
 import { BancoType } from "../../Types/BancoType";
 import { Icons } from "../../components/IconPicker/Icons";
+import { NumericFormat } from "react-number-format";
 
 const { Text } = Typography;
 
@@ -46,11 +47,15 @@ const ContaForm: React.FC<ContaFormProps> = ({
 
   useEffect(() => {
     if (initialValues) {
-      form.setFieldsValue(initialValues);
+      form.setFieldsValue({
+        ...initialValues,
+        saldoInicial: Number(initialValues.saldoInicial ?? 0).toFixed(2).replace(".", ","),
+      } as never);
       setTipo(initialValues.idTipoConta);
       setCorBanco(initialValues.bancoCor);
     } else {
       form.resetFields();
+      form.setFieldsValue({ saldoInicial: "0,00", computaSaldo: false } as never);
       setCorBanco(undefined);
       setTipo(undefined);
     }
@@ -73,9 +78,14 @@ const ContaForm: React.FC<ContaFormProps> = ({
 
     if (!valid) return;
 
+    const processedValues = {
+      ...values,
+      saldoInicial: parseFloat(String(values.saldoInicial ?? "0").replace(/\./g, "").replace(",", ".")) || 0,
+    };
+
     const success = initialValues
-      ? await update({ ...values })
-      : await create({ ...values });
+      ? await update({ ...processedValues })
+      : await create({ ...processedValues });
 
     if (success) {
       form.resetFields();
@@ -190,6 +200,19 @@ const ContaForm: React.FC<ContaFormProps> = ({
           </Row>
         </>
       )}
+
+      <Form.Item<ContaType> label="Saldo inicial" name="saldoInicial">
+        <NumericFormat
+          customInput={Input}
+          thousandSeparator="."
+          decimalSeparator=","
+          fixedDecimalScale={true}
+          decimalScale={2}
+          allowNegative={true}
+          inputMode="decimal"
+          placeholder="R$ 0,00"
+        />
+      </Form.Item>
 
       <Form.Item<ContaType> name="computaSaldo" valuePropName="checked">
         <Checkbox>Computa Saldo Tela Inicial?</Checkbox>

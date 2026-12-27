@@ -125,6 +125,13 @@ const columns: TableColumnsType<DocumentoFinanceiroType> = [
     },
   },
   {
+    title: "Conta",
+    dataIndex: "descricaoConta",
+    width: "auto",
+    sorter: (a, b) => (a.descricaoConta ?? "").localeCompare(b.descricaoConta ?? ""),
+    render: (value?: string) => value || "-",
+  },
+  {
     title: "Data de Pagamento",
     dataIndex: "dataPagamento",
     hidden: true,
