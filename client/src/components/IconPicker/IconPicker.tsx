@@ -28,11 +28,14 @@ const IconPicker: React.FC<IconPickerProps> = ({ selectedIcon, onSelectIcon }) =
         borderRadius: "8px",
         boxShadow: "0px 4px 6px rgba(0, 0, 0, 0.1)", // Sombras leves
         backgroundColor: token.colorBgBase, // Cor de fundo do dropdown seguindo o tema
+        maxHeight: "280px",
+        overflowY: "auto",
       }}
     >
       {Object.keys(Icons).map((key) => (
         <div
           key={key}
+          title={key}
           onClick={() => handleIconSelect(key)}
           style={{
             display: "flex",
