@@ -1,5 +1,6 @@
 import { Image } from "antd";
 import MenuPrincipal from "../MenuPrincipal/MenuPrincipal";
+import { publicAsset } from "../../utils/publicAsset";
 
 interface SideMenuProps {
   collapsed: boolean;
@@ -13,6 +14,7 @@ const Sidebar: React.FC<SideMenuProps> = ({ collapsed, setCollapsed, darkMode })
       <div
         style={{
           height: 80,
+          width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
@@ -25,14 +27,14 @@ const Sidebar: React.FC<SideMenuProps> = ({ collapsed, setCollapsed, darkMode })
             preview={false}
             width="50%"
             height="auto"
-            src={darkMode ? "assets/img/logo-icon-branco.png" : "assets/img/logo-icon.png"}
+            src={publicAsset(darkMode ? "assets/img/logo-icon-branco.png" : "assets/img/logo-icon.png")}
           />
         ) : (
           <Image
             preview={false}
             width="50%"
             height="auto"
-            src={darkMode ? "assets/img/logo-branco.png" : "assets/img/logo.png"}
+            src={publicAsset(darkMode ? "assets/img/logo-branco.png" : "assets/img/logo.png")}
           />
         )}
       </div>

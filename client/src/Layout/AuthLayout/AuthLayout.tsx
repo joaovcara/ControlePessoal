@@ -1,5 +1,6 @@
 import React from "react";
 import { Col, Row, Typography, Image, Space, theme } from "antd";
+import { publicAsset } from "../../utils/publicAsset";
 
 const { Title, Text } = Typography;
 
@@ -46,7 +47,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                         preview={false}
                         width="65%"
                         height="auto"
-                        src="assets/img/img-home.png"
+                        src={publicAsset("assets/img/img-home.png")}
                         style={{ maxWidth: "600px" }}
                     />
 
@@ -90,7 +91,7 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                                 display: "block",
                                 margin: "0 auto",
                             }}
-                            src="assets/img/logo.png?v=2"
+                            src={publicAsset("assets/img/logo.png?v=2")}
                         />
                         <Title style={{ color: colorTextBase, textAlign: "center" }} level={2}>
                             {title}

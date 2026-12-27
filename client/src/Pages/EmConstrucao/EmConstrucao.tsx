@@ -1,5 +1,6 @@
 import React from "react";
 import { Layout, Typography, Image } from "antd";
+import { publicAsset } from "../../utils/publicAsset";
 
 const { Content } = Layout;
 const { Title, Text } = Typography;
@@ -26,7 +27,7 @@ const EmConstrucao: React.FC<EmConstrucaoProps> = ({
             }}
         >
             <Image
-                src="assets/img/em-construcao.png"
+                src={publicAsset("assets/img/em-construcao.png")}
                 alt="Em Construção"
                 style={{ marginBottom: 20, maxWidth: 500 }}
                 preview={false}

@@ -85,7 +85,7 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem("user", nomeUsuario);
       setIsLoginAutenticated(true);
       setUser(nomeUsuario);
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       console.error("Erro ao fazer login:", error);
       notification.error({
