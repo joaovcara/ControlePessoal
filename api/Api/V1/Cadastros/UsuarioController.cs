@@ -118,8 +118,9 @@ namespace Api.Controllers
                 return NotFound(new { message = "Usuário não encontrado." });
 
             // Substituir placeholders no conteúdo recebido do front-end
-            htmlContent = htmlContent.Replace("{resetPasswordUrl}", $"{frontendDomain}/#/reset-senha?token={token}&email={email}");
-            plainTextContent = plainTextContent.Replace("{resetPasswordUrl}", $"{frontendDomain}/#/reset-senha?token={token}&email={email}");
+            var resetPasswordUrl = $"{frontendDomain.TrimEnd('/')}/reset-senha?token={Uri.EscapeDataString(token)}&email={Uri.EscapeDataString(email)}";
+            htmlContent = htmlContent.Replace("{resetPasswordUrl}", resetPasswordUrl);
+            plainTextContent = plainTextContent.Replace("{resetPasswordUrl}", resetPasswordUrl);
 
             var subject = "Redefinição de sua senha de acesso";
             await _emailService.SendEmailAsync(email, subject, plainTextContent, htmlContent);

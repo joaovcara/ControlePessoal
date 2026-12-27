@@ -1,0 +1,113 @@
+name: Deploy Produção
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-controlepessoal-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Preparar destino
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest=/opt/apps/controle-pessoal
+          test -d "$dest"
+          test -f "$dest/api/.env.production"
+          command -v rsync >/dev/null
+          docker info >/dev/null
+          docker compose version >/dev/null
+          docker network inspect apps-network >/dev/null
+
+          rsync -a --delete \
+            --exclude '.git/' \
+            --exclude 'node_modules/' \
+            --exclude 'dist/' \
+            --exclude '.env' \
+            --exclude '.env.*' \
+            --exclude 'backups/' \
+            --exclude 'coverage/' \
+            --exclude '.deploy-commit' \
+            "$GITHUB_WORKSPACE/" "$dest/"
+
+          printf '%s\n' "$GITHUB_SHA" > "$dest/.deploy-commit"
+
+          src=$(sha256sum "$GITHUB_WORKSPACE/docker-compose.yml" | awk '{print $1}')
+          dst=$(sha256sum "$dest/docker-compose.yml" | awk '{print $1}')
+          test "$src" = "$dst"
+
+          echo "START_EPOCH=$(date +%s)" >> "$GITHUB_ENV"
+
+      - name: Build e recriação
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/apps/controle-pessoal
+
+          export DOCKER_BUILDKIT=1
+          export COMPOSE_PARALLEL_LIMIT=1
+          export CACHEBUST="${GITHUB_SHA}-$(date +%s)"
+          export BUILD_TIME="$(date -u +%Y-%m-%dT%H:%M:%S.000Z)"
+
+          docker compose build ControlePessoal.API
+          docker compose build ControlePessoal.Web
+          docker compose up -d --no-deps --force-recreate ControlePessoal.API ControlePessoal.Web
+
+      - name: Validar deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/apps/controle-pessoal
+
+          ok=0
+          for _ in $(seq 1 30); do
+            if body=$(curl -fsS --max-time 5 http://127.0.0.1:3003/api/health 2>/dev/null); then
+              printf '%s\n' "$body"
+              printf '%s\n' "$body" | grep -q '"status":"ok"'
+              ok=1
+              break
+            fi
+            sleep 2
+          done
+          test "$ok" -eq 1
+
+          python3 - <<'PY'
+          import json, os, urllib.request
+          from datetime import datetime, timezone
+
+          with urllib.request.urlopen("http://127.0.0.1:8082/version.json", timeout=5) as response:
+              data = json.load(response)
+          print(data)
+          build = datetime.fromisoformat(data["buildTime"].replace("Z", "+00:00"))
+          start = int(os.environ["START_EPOCH"])
+          if build.timestamp() + 120 < start:
+              raise SystemExit("version.json anterior a este deploy: " + data["buildTime"])
+          PY
+
+          docker compose exec -T ControlePessoal.Web \
+            sh -c "grep -q '/controle-pessoal/' /app/dist/index.html && grep -R -q '/controle-pessoal/api' /app/dist"
+
+      - name: Logs em caso de falha
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/apps/controle-pessoal
+          docker compose ps || true
+          docker compose logs --tail 150 ControlePessoal.API ControlePessoal.Web \
+            | sed -E 's#(postgres(ql)?://)[^@[:space:]]+#\1***:***#g' || true

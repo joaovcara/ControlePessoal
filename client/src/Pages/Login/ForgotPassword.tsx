@@ -14,7 +14,7 @@ const ForgotPassword: React.FC = () => {
 
   const handleSubmit = async (values: { email: string }) => {
     const { email } = values;
-    const frontendDomain = window.location.href.split('#')[0];
+    const frontendDomain = `${window.location.origin}/controlepessoal`;
 
     // Modelo de e-mail HTML
     const htmlContent = `

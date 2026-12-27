@@ -1,0 +1,20 @@
+# Segredos e ambiente local
+.env
+.env.*
+!.env.example
+!**/.env.example
+api/.env.production
+
+# Frontend
+client/node_modules/
+client/dist/
+client/dist-ssr/
+
+# Backend
+**/[Bb]in/
+**/[Oo]bj/
+**/.vs/
+
+# Logs e temporarios
+*.log
+*.tmp

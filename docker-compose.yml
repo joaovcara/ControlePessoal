@@ -1,21 +1,43 @@
-services:
-  postgres:
-    image: postgres:18
-    container_name: controlepessoal-postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: controlepessoal
-    ports:
-      - "5432:5432"
-    volumes:
-      - controlepessoal_pgdata:/var/lib/postgresql
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d controlepessoal"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+# Producao: ControlePessoal.API + ControlePessoal.Web.
+# Nginx, HTTPS e PostgreSQL ficam no Ubuntu, fora deste compose.
+# O arquivo api/.env.production existe somente no servidor.
+# Portas candidatas: confirmar com `sudo ss -lntup` antes de publicar.
 
-volumes:
-  controlepessoal_pgdata:
+name: controlepessoal
+
+services:
+  ControlePessoal.API:
+    container_name: ControlePessoal.API
+    image: controlepessoal-api:latest
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    env_file:
+      - ./api/.env.production
+    ports:
+      - "127.0.0.1:3003:5000"
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      - apps-network
+
+  ControlePessoal.Web:
+    container_name: ControlePessoal.Web
+    image: controlepessoal-web:latest
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      args:
+        VITE_APP_BASE_PATH: /controlepessoal/
+        VITE_API_URL: /controlepessoal/api
+        CACHEBUST: ${CACHEBUST:-local}
+        BUILD_TIME: ${BUILD_TIME:-}
+    ports:
+      - "127.0.0.1:8082:8080"
+    restart: unless-stopped
+
+networks:
+  apps-network:
+    external: true
+    name: apps-network

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using System.Text;
@@ -7,12 +8,23 @@ using Core.IoC;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var configPath = Path.Combine(AppContext.BaseDirectory, "Config");
+if (!Directory.Exists(configPath))
+    configPath = Path.Combine(Directory.GetCurrentDirectory(), "Config");
+
 // Ajustar o caminho dos arquivos appsettings
 builder.Configuration
-    .SetBasePath(Path.Combine(Directory.GetCurrentDirectory(), "Config"))
+    .SetBasePath(configPath)
     .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
     .AddJsonFile($"appsettings.{builder.Environment.EnvironmentName}.json", optional: true, reloadOnChange: true)
     .AddEnvironmentVariables();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Configurar serviços do Core
 builder.Services.AddInfrastructure();
@@ -92,18 +104,15 @@ builder.Services.AddCors(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddControllers();
 
-// Ajustar a configuração de portas de acordo com o ambiente
+// Desenvolvimento local mantém as portas atuais. Em produção/container a API escuta HTTP.
 if (builder.Environment.IsDevelopment())
 {
     builder.WebHost.UseUrls("https://localhost:7247", "http://localhost:5176");
 }
-else
-{
-    // Para produção, use as portas que você configurou para produção
-    builder.WebHost.UseUrls("http://*:5000", "https://*:5001");
-}
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException("A string de conexão 'DefaultConnection' não foi encontrada ou está vazia nas configurações.");
@@ -127,7 +136,10 @@ if (enableSwagger)
     });
 }
 
-app.UseHttpsRedirection();
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 // Usar a política de CORS definida acima
 app.UseCors("AllowAllOrigins");
