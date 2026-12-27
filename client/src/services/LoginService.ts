@@ -20,6 +20,14 @@ export const Login = async (user: string, password: string) => {
 };
 
 /**
+ * Renova o token da sessão autenticada
+ */
+export const RefreshSession = async () => {
+  const response = await Api.post("/Login/refresh");
+  return response.data as { token: string; nomeUsuario: string };
+};
+
+/**
  * Função de logout
  */
 export const Logout = () => {

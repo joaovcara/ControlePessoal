@@ -22,3 +22,32 @@ export function hasValidSession() {
   const token = localStorage.getItem("token");
   return !!token && !isTokenExpired(token);
 }
+
+export function getTokenExpirationMs(token: string) {
+  try {
+    const decodedToken = parseJwt(token);
+    if (!decodedToken?.exp) {
+      return null;
+    }
+
+    return decodedToken.exp * 1000;
+  } catch {
+    return null;
+  }
+}
+
+export function getTokenRemainingMs(token?: string | null) {
+  const currentToken = token ?? localStorage.getItem("token");
+
+  if (!currentToken) {
+    return 0;
+  }
+
+  const expirationMs = getTokenExpirationMs(currentToken);
+
+  if (expirationMs == null) {
+    return 0;
+  }
+
+  return Math.max(0, expirationMs - Date.now());
+}

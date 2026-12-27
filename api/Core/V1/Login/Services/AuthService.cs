@@ -29,20 +29,39 @@ namespace Core.V1.Login.Services
         public async Task<LoginResponse> Autenticacao(string username, string password)
         {
             UsuarioModel usuario = await _usuarioRepository.GetUser(username);
-            LoginResponse loginResponse = new LoginResponse();
-            loginResponse.NomeUsuario = usuario.Nome;
 
             if (username != usuario.Usuario || !CriptografaSenha.VerifyPassword(password, usuario.HashSenha, usuario.Salt) || !usuario.Ativo) 
                 return new LoginResponse();
 
-            // Criação do token JWT
+            return GerarToken(usuario);
+        }
+
+        public async Task<LoginResponse> RenovarSessao(int usuarioId)
+        {
+            try
+            {
+                UsuarioModel usuario = await _usuarioRepository.GetByIdAsync(usuarioId);
+
+                if (!usuario.Ativo)
+                    return new LoginResponse();
+
+                return GerarToken(usuario);
+            }
+            catch (KeyNotFoundException)
+            {
+                return new LoginResponse();
+            }
+        }
+
+        private LoginResponse GerarToken(UsuarioModel usuario)
+        {
             var jwtSettings = _configuration.GetSection("JwtSettings");
             var secretKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSettings["SecretKey"] ?? string.Empty));
             var signinCredentials = new SigningCredentials(secretKey, SecurityAlgorithms.HmacSha256);
 
             var claims = new[]
             {
-                new Claim(ClaimTypes.Name, username),
+                new Claim(ClaimTypes.Name, usuario.Usuario),
                 new Claim(ClaimTypes.Role, "Admin"),
                 new Claim("Id", usuario.Id.ToString())
             };
@@ -55,9 +74,11 @@ namespace Core.V1.Login.Services
                 signingCredentials: signinCredentials
             );
 
-            loginResponse.Token = new JwtSecurityTokenHandler().WriteToken(tokenOptions);
-
-            return loginResponse;
+            return new LoginResponse
+            {
+                NomeUsuario = usuario.Nome,
+                Token = new JwtSecurityTokenHandler().WriteToken(tokenOptions)
+            };
         }
     }
 }

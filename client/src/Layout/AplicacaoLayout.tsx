@@ -3,6 +3,7 @@ import { MenuUnfoldOutlined } from "@ant-design/icons";
 import { Button, Layout, Space, Typography, ConfigProvider } from "antd";
 import MenuUsuario from "./MenuUsuario/MenuUsuario";
 import Sidebar from "./Sidebar/Sidebar";
+import SessionRenewalModal from "../components/Modal/SessionRenewalModal";
 import { Outlet } from "react-router";
 import { useLogin } from "../contexts/LoginContext";
 import { useMediaQuery } from 'react-responsive';
@@ -136,6 +137,7 @@ export default function AplicacaoLayout() {
           </Content>
         </Layout>
       </Layout>
+      <SessionRenewalModal />
     </ConfigProvider>
   );
 }

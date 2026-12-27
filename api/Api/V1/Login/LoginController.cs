@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.V1.Login.Interfaces.Services;
 using Core.V1.Login.Models;
@@ -29,6 +30,26 @@ namespace Api.Controllers
                 return Unauthorized();
 
             return Ok(new {response.Token, response.NomeUsuario});
+        }
+
+        /// <summary>
+        /// Renova o token JWT da sessão autenticada
+        /// </summary>
+        [Authorize]
+        [HttpPost("refresh")]
+        public async Task<IActionResult> Refresh()
+        {
+            var idClaim = User.FindFirst("Id")?.Value;
+
+            if (!int.TryParse(idClaim, out var usuarioId))
+                return Unauthorized();
+
+            LoginResponse response = await _loginService.RenovarSessao(usuarioId);
+
+            if (response.Token == null || string.IsNullOrWhiteSpace(response.Token))
+                return Unauthorized();
+
+            return Ok(new { response.Token, response.NomeUsuario });
         }
 
         [HttpGet("ping")]

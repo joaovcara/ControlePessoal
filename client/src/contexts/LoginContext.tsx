@@ -1,9 +1,11 @@
-import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router";
-import { CheckApi, Login } from "../services/LoginService";
+import { CheckApi, Login, RefreshSession } from "../services/LoginService";
 import { AUTH_SESSION_ENDED_EVENT, clearSessionStorage, endSession } from "../services/authSession";
-import { hasValidSession, isTokenExpired } from "../utils/Jwt";
+import { getTokenRemainingMs, hasValidSession, isTokenExpired } from "../utils/Jwt";
 import { notification } from "antd";
+
+const SESSION_WARNING_MS = 2 * 60 * 1000;
 
 interface LoginContextProps {
   isLoginAutenticated: boolean;
@@ -11,6 +13,10 @@ interface LoginContextProps {
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
   updateUserName: (nome: string) => void;
+  sessionWarningOpen: boolean;
+  sessionRemainingSeconds: number;
+  isRenewingSession: boolean;
+  renewSession: () => Promise<void>;
 }
 
 const LoginContext = createContext<LoginContextProps | undefined>(undefined);
@@ -31,11 +37,18 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<string | null>(
     hasValidSession() ? localStorage.getItem("user") : null
   );
+  const [sessionWarningOpen, setSessionWarningOpen] = useState(false);
+  const [sessionRemainingSeconds, setSessionRemainingSeconds] = useState(0);
+  const [isRenewingSession, setIsRenewingSession] = useState(false);
+  const sessionExpiredHandled = useRef(false);
   const navigate = useNavigate();
 
   const applyLoggedOutState = useCallback(() => {
     setIsLoginAutenticated(false);
     setUser(null);
+    setSessionWarningOpen(false);
+    setSessionRemainingSeconds(0);
+    setIsRenewingSession(false);
     navigate("/login", { replace: true });
   }, [navigate]);
 
@@ -51,22 +64,51 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
   }, [applyLoggedOutState]);
 
   useEffect(() => {
+    if (!isLoginAutenticated) {
+      setSessionWarningOpen(false);
+      setSessionRemainingSeconds(0);
+      sessionExpiredHandled.current = false;
+      return;
+    }
+
+    sessionExpiredHandled.current = false;
+
     const checkSession = () => {
       const token = localStorage.getItem("token");
+      const remainingMs = getTokenRemainingMs(token);
 
-      if (token && isTokenExpired(token)) {
+      if (!token || isTokenExpired(token) || remainingMs <= 0) {
+        if (sessionExpiredHandled.current) {
+          return;
+        }
+
+        sessionExpiredHandled.current = true;
         notification.warning({
           message: "Sessão expirada",
           description: "Faça login novamente para continuar.",
         });
         endSession("expired");
+        return;
       }
+
+      setSessionRemainingSeconds(Math.ceil(remainingMs / 1000));
+      setSessionWarningOpen(remainingMs <= SESSION_WARNING_MS);
     };
 
     checkSession();
-    const intervalId = window.setInterval(checkSession, 30000);
-    return () => window.clearInterval(intervalId);
-  }, []);
+    const intervalId = window.setInterval(checkSession, 1000);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        checkSession();
+      }
+    };
+
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
+  }, [isLoginAutenticated]);
 
   const login = async (user: string, password: string) => {
     const isApiAvailable = await CheckApi();
@@ -85,6 +127,7 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
       localStorage.setItem("user", nomeUsuario);
       setIsLoginAutenticated(true);
       setUser(nomeUsuario);
+      setSessionWarningOpen(false);
       navigate("/dashboard");
     } catch (error) {
       console.error("Erro ao fazer login:", error);
@@ -104,8 +147,52 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
     setUser(nome);
   };
 
+  const renewSession = async () => {
+    setIsRenewingSession(true);
+
+    try {
+      const { token, nomeUsuario } = await RefreshSession();
+      localStorage.setItem("token", token);
+
+      if (nomeUsuario) {
+        localStorage.setItem("user", nomeUsuario);
+        setUser(nomeUsuario);
+      }
+
+      setSessionWarningOpen(false);
+      setSessionRemainingSeconds(Math.ceil(getTokenRemainingMs(token) / 1000));
+      notification.success({
+        message: "Sessão renovada",
+        description: "Você pode continuar de onde parou.",
+      });
+    } catch (error) {
+      console.error("Erro ao renovar sessão:", error);
+
+      if (hasValidSession()) {
+        notification.error({
+          message: "Não foi possível renovar",
+          description: "Tente novamente em instantes.",
+        });
+      }
+    } finally {
+      setIsRenewingSession(false);
+    }
+  };
+
   return (
-    <LoginContext.Provider value={{ isLoginAutenticated, user, login, logout, updateUserName }}>
+    <LoginContext.Provider
+      value={{
+        isLoginAutenticated,
+        user,
+        login,
+        logout,
+        updateUserName,
+        sessionWarningOpen,
+        sessionRemainingSeconds,
+        isRenewingSession,
+        renewSession,
+      }}
+    >
       {children}
     </LoginContext.Provider>
   );
