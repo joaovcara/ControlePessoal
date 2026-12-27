@@ -201,9 +201,9 @@ const Dashboard: React.FC = () => {
       </Row>
 
       <Row gutter={[16, 16]}>
-        <Col xs={24} md={8}>
-          <Link to="/receitas">
-            <Card style={{ background: '#4CAF50', border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+        <Col xs={24} sm={12} md={6}>
+          <Link to="/receitas" style={{ display: "block", height: "100%" }}>
+            <Card style={{ background: '#4CAF50', border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
               <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
                 <DollarCircleFilled /> Receitas
               </Title>
@@ -213,9 +213,9 @@ const Dashboard: React.FC = () => {
             </Card>
           </Link>
         </Col>
-        <Col xs={24} md={8}>
-          <Link to="/despesas">
-            <Card style={{ background: '#F44336', border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+        <Col xs={24} sm={12} md={6}>
+          <Link to="/despesas" style={{ display: "block", height: "100%" }}>
+            <Card style={{ background: '#F44336', border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
               <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
                 <ShoppingFilled /> Despesas
               </Title>
@@ -225,8 +225,8 @@ const Dashboard: React.FC = () => {
             </Card>
           </Link>
         </Col>
-        <Col xs={24} md={8}>
-          <Card style={{ background: diferencaReceitasDespesas >= 0 ? "#2196F3" : "#FAAD14", border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+        <Col xs={24} sm={12} md={6}>
+          <Card style={{ background: diferencaReceitasDespesas >= 0 ? "#2196F3" : "#FAAD14", border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
             <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
               <AreaChartOutlined /> Balanço Mensal
             </Title>
@@ -235,11 +235,9 @@ const Dashboard: React.FC = () => {
             </Title>
           </Card>
         </Col>
-      </Row>
-      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
-        <Col xs={24} md={8}>
-          <Link to="/cartoes">
-            <Card style={{ background: colorBase, border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+        <Col xs={24} sm={12} md={6}>
+          <Link to="/cartoes" style={{ display: "block", height: "100%" }}>
+            <Card style={{ background: colorBase, border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)', height: "100%" }}>
               <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
                 <CreditCardOutlined /> Faturas do mês
               </Title>
