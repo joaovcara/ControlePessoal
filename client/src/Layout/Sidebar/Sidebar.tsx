@@ -24,12 +24,13 @@ const Sidebar: React.FC<SideMenuProps> = ({ collapsed, setCollapsed, darkMode })
     >
       <div
         style={{
-          height: 80,
+          height: 72,
           width: "100%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0,
+          padding: collapsed ? "8px 0 4px" : "12px 16px 4px",
         }}
       >
         {collapsed ? (

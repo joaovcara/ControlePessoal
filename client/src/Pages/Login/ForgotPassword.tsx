@@ -5,12 +5,13 @@ import { useNavigate } from "react-router";
 import AuthLayout from "../../Layout/AuthLayout/AuthLayout";
 import ptBR from "antd/es/locale/pt_BR";
 import { RequestPasswordReset } from "../../services/UsuarioService";
+import { authTheme, colors } from "../../styles/theme";
 
 const { Text } = Typography;
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
-  const colorBase = "#621d7e";
+  const colorBase = colors.primary;
 
   const handleSubmit = async (values: { email: string }) => {
     const { email } = values;
@@ -62,20 +63,7 @@ const ForgotPassword: React.FC = () => {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-        },
-        components: {
-          Input: {
-            colorBorder: colorBase
-          },
-          Button: {
-            colorBorder: colorBase
-          },
-        },
-      }}
+      theme={authTheme}
     >
       <AuthLayout
         title="Recuperação de Senha"

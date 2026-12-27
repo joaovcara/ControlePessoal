@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { useLogin } from "../../contexts/LoginContext";
 import AuthLayout from "../../Layout/AuthLayout/AuthLayout";
 import ptBR from "antd/es/locale/pt_BR";
+import { authTheme } from "../../styles/theme";
 
 const { Text } = Typography;
 
@@ -13,8 +14,6 @@ const SignIn: React.FC = () => {
   const { login } = useLogin();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const colorBase = "#621d7e";
-
   const handleSubmit = async (values: { username: string; password: string }) => {
     const { username, password } = values;
     await login(username, password);
@@ -23,20 +22,7 @@ const SignIn: React.FC = () => {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-        },
-        components: {
-          Input: {
-            colorBorder: colorBase
-          },
-          Button: {
-            colorBorder: colorBase
-          },
-        },
-      }}
+      theme={authTheme}
     >
       <AuthLayout
         title="Bem-vindo de volta!"

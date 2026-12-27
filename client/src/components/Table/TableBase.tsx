@@ -57,7 +57,7 @@ const TableBase = <T extends object>({
       <Row gutter={[16, 16]} style={{ marginBottom: 20 }} justify="space-between" wrap>
         <Col xs={24} md="auto">
           <Space size="middle" align="center">
-            <div style={{ fontSize: 25 }}>{pageIcon}</div>
+            <div className="page-heading-icon">{pageIcon}</div>
             <Typography.Title level={4} style={{ margin: 0 }}>
               {pageTitle}
             </Typography.Title>
@@ -104,6 +104,7 @@ const TableBase = <T extends object>({
         </Col>
       </Row>
       <Table<T>
+        className="clean-table"
         scroll={{ x: "max-content" }}
         columns={columnsData}
         dataSource={filteredData}

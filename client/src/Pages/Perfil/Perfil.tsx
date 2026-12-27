@@ -18,6 +18,7 @@ import { useLogin } from "../../contexts/LoginContext";
 import { ChangePassword, GetMe, UpdateMe } from "../../services/UsuarioService";
 import { ChangePasswordType, PerfilUpdateType, UsuarioPerfilType } from "../../Types/UsuarioType";
 import { formatDate } from "../../utils/FormatDate";
+import { pageShellStyle } from "../../styles/theme";
 
 const { Content } = Layout;
 const { Title, Text } = Typography;
@@ -112,18 +113,11 @@ const Perfil: React.FC = () => {
   }
 
   return (
-    <Content
-      style={{
-        margin: isMobile ? 12 : 80,
-        padding: 10,
-        marginTop: 0,
-        minHeight: 280,
-      }}
-    >
-      <Row gutter={[16, 16]} align="middle" style={{ marginBottom: 16 }}>
+    <Content className="page-shell" style={pageShellStyle(isMobile)}>
+      <Row gutter={[16, 16]} align="middle" style={{ marginBottom: 20 }}>
         <Col>
-          <Title level={4} style={{ margin: 0 }}>
-            <UserOutlined /> Perfil
+          <Title level={4} className="page-heading" style={{ margin: 0 }}>
+            <span className="page-heading-icon"><UserOutlined /></span> Perfil
           </Title>
         </Col>
       </Row>
@@ -132,7 +126,8 @@ const Perfil: React.FC = () => {
         <Col xs={24} lg={12}>
           <Card
             title="Dados do perfil"
-            style={{ boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)", height: "100%" }}
+            className="surface-card"
+            style={{ height: "100%" }}
           >
             <Form
               form={perfilForm}
@@ -185,7 +180,8 @@ const Perfil: React.FC = () => {
         <Col xs={24} lg={12}>
           <Card
             title="Alterar senha"
-            style={{ boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)", height: "100%" }}
+            className="surface-card"
+            style={{ height: "100%" }}
           >
             <Form
               form={senhaForm}

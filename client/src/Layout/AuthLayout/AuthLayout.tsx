@@ -12,21 +12,21 @@ interface AuthLayoutProps {
 
 const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children }) => {
     const {
-        token: { colorBgBase, colorTextBase },
+        token: { colorTextBase },
     } = theme.useToken();
 
     return (
-        <Row style={{ backgroundColor: colorBgBase, minHeight: "100vh" }}>
+        <Row className="auth-shell">
             <Col
+                className="auth-hero"
                 xs={0}
                 sm={0}
                 md={12}
                 style={{
-                    background: "linear-gradient(0deg, rgba(0,25,42,1) 0%, rgba(98,29,126,1) 100%)",
                     height: "100vh",
                     justifyContent: "center",
                     alignItems: "center",
-                    padding: "0 50px",
+                    padding: "0 56px",
                     position: "relative",
                 }}
             >
@@ -39,24 +39,25 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                         alignItems: "center",
                     }}
                 >
-                    <Title style={{ textAlign: "center", color: "#FFF", marginTop: "8%" }} level={3}>
-                        Chegou a hora de organizar suas <span style={{ fontWeight: "bold" }}>FINANÇAS!</span>
+                    <Title style={{ textAlign: "center", color: "#FFF", marginTop: "10%", fontWeight: 500 }} level={3}>
+                        Chegou a hora de organizar suas <span style={{ fontWeight: 700 }}>FINANÇAS!</span>
                     </Title>
 
                     <Image
                         preview={false}
-                        width="65%"
+                        width="62%"
                         height="auto"
                         src={publicAsset("assets/img/img-home.png")}
-                        style={{ maxWidth: "600px" }}
+                        style={{ maxWidth: "560px" }}
                     />
 
-                    <Text style={{ color: "#FFF", textAlign: "center", marginBottom: 20 }}>
+                    <Text style={{ color: "rgba(255,255,255,0.82)", textAlign: "center", marginBottom: 28 }}>
                         &copy; {new Date().getFullYear()} Controle Pessoal. Todos os direitos reservados.
                     </Text>
                 </div>
             </Col>
             <Col
+                className="auth-panel"
                 xs={24}
                 sm={24}
                 md={12}
@@ -64,12 +65,14 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                     display: "flex",
                     justifyContent: "center",
                     alignItems: "center",
-                    padding: "0 20px",
-                    height: "100vh",
+                    padding: "32px 24px",
+                    minHeight: "100vh",
                 }}
             >
                 <Space
+                    className="auth-form-card"
                     direction="vertical"
+                    size={20}
                     style={{
                         width: "100%",
                         maxWidth: 400,
@@ -87,13 +90,13 @@ const AuthLayout: React.FC<AuthLayoutProps> = ({ title, description, children })
                         <Image
                             preview={false}
                             style={{
-                                maxWidth: "60%",
+                                maxWidth: "56%",
                                 display: "block",
-                                margin: "0 auto",
+                                margin: "0 auto 8px",
                             }}
                             src={publicAsset("assets/img/logo.png?v=2")}
                         />
-                        <Title style={{ color: colorTextBase, textAlign: "center" }} level={2}>
+                        <Title style={{ color: colorTextBase, textAlign: "center", marginBottom: 4 }} level={3}>
                             {title}
                         </Title>
                         <Text type="secondary" style={{ textAlign: "center" }}>

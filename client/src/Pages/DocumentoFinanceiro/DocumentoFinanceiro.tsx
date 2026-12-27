@@ -18,7 +18,6 @@ import DocumentoFinanceiroPagarForm from "./DocumentoFinanceiroPagarForm";
 import DespesaFixa from "../DespesaFixa/DespesaFixa";
 
 type DocumentoFinanceiroReopenType = Pick<DocumentoFinanceiroType, 'id' | 'dataPagamento' | 'valor' | 'idCategoria'>;
-const colorBase = "#621d7e";
 
 export default function DocumentoFinanceiro() {
   const { getAll, delete: deleteDocumentoFinanceiro, tipoDocumento, pagamento } = useDocumentoFinanceiro();
@@ -187,23 +186,18 @@ export default function DocumentoFinanceiro() {
 
   return (
     <>
-      <Row gutter={[16, 16]} justify="center" align="middle" style={{ marginBottom: 16, width: "100%" }}>
+      <Row className="month-toolbar" gutter={[12, 12]} justify="center" align="middle" style={{ marginBottom: 8, width: "100%" }}>
         <Col style={{ padding: 0 }}>
           <Button
+            className="month-nav-btn"
             icon={<LeftOutlined />}
             onClick={() => handleMonthChange("prev")}
-            style={{ 
-              margin: 0,
-              backgroundColor: colorBase,
-              color: "#FFF",
-              border: "none",               
-              maxWidth: 30,
-              maxHeight: 30,
-            }}
+            aria-label="Mês anterior"
           />
         </Col>
         <Col>
           <DatePicker
+            className="month-picker"
             picker="month"
             value={selectedMonth}
             onChange={handleDateChange}
@@ -212,27 +206,15 @@ export default function DocumentoFinanceiro() {
               return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase(); // Primeira letra maiúscula e as demais minúsculas
             }}
             allowClear={false}
-            style={{
-              background: colorBase,
-              color: "#FFF",
-              boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)',
-              border: "none"
-            }}
-            suffixIcon={<CalendarOutlined style={{ color: "#FFF" }} />}
+            suffixIcon={<CalendarOutlined />}
           />
         </Col>
         <Col style={{ padding: 0 }}>
           <Button
+            className="month-nav-btn"
             icon={<RightOutlined />}
             onClick={() => handleMonthChange("next")}
-            style={{ 
-              margin: 0,
-              backgroundColor: colorBase,
-              color: "#FFF",
-              border: "none",
-              maxWidth: 30,
-              maxHeight: 30,
-            }}
+            aria-label="Próximo mês"
           />
         </Col>
       </Row>

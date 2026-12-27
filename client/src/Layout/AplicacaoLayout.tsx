@@ -8,6 +8,7 @@ import { Outlet } from "react-router";
 import { useLogin } from "../contexts/LoginContext";
 import { useMediaQuery } from 'react-responsive';
 import ptBR from "antd/es/locale/pt_BR";
+import { appTheme } from "../styles/theme";
 
 const { Text } = Typography;
 const { Header, Content } = Layout;
@@ -18,7 +19,6 @@ export default function AplicacaoLayout() {
   const [darkMode, setDarkMode] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: 768 });
   const siderWidth = 250;
-  const colorBase = "#621d7e";
 
   useEffect(() => {
     const savedTheme = localStorage.getItem("theme");
@@ -26,6 +26,13 @@ export default function AplicacaoLayout() {
       setDarkMode(savedTheme === "dark");
     }
   }, []);
+
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
+    return () => {
+      document.documentElement.removeAttribute("data-theme");
+    };
+  }, [darkMode]);
 
   const handleSetDarkMode = (mode: boolean) => {
     setDarkMode(mode);
@@ -39,34 +46,7 @@ export default function AplicacaoLayout() {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-          colorBgBase: darkMode ? "#1f1f1f" : "#ffffff",
-          colorTextBase: darkMode ? "#ffffff" : "#1F1F1F",
-        },
-        components: {
-          Tooltip: {
-            colorBgSpotlight: colorBase
-          },
-          DatePicker: {
-            colorBorder: colorBase
-          },
-          Input: {
-            colorBorder: colorBase
-          },
-          Button: {
-            colorBorder: colorBase
-          },
-          Select: {
-            colorBorder: colorBase
-          },
-          Checkbox: {
-            colorBorder: colorBase
-          }
-        },
-      }}
+      theme={appTheme(darkMode)}
     >
       <Layout style={{ minHeight: "100vh" }}>
         <Layout.Sider
@@ -92,13 +72,9 @@ export default function AplicacaoLayout() {
             minWidth: 0,
           }}
         >
-          <Header
+          <Header className="app-header"
             style={{
               width: "100%",
-              background: "transparent",
-              paddingLeft: isMobile ? 0 : 24,
-              paddingRight: isMobile ? 16 : 30,
-              paddingTop: isMobile ? 8 : 20,
               height: "auto",
               lineHeight: "normal",
               display: "flex",
@@ -115,15 +91,15 @@ export default function AplicacaoLayout() {
                 style={{
                   marginLeft: !collapsed ? siderWidth : 0,
                   fontSize: "16px",
-                  width: 48,
-                  height: 48,
+                  width: 44,
+                  height: 44,
                 }}
               />
             ) : (
               <span />
             )}
             <Space size="middle" style={{ lineHeight: 0 }}>
-              <Text>{isMobile && !collapsed ? "" : user ?? "Usuário"}</Text>
+              <Text className="app-header-user">{isMobile && !collapsed ? "" : user ?? "Usuário"}</Text>
               <MenuUsuario darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
             </Space>
           </Header>

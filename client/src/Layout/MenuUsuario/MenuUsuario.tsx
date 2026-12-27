@@ -77,7 +77,7 @@ const MenuUsuario: React.FC<MenuUsuarioProps> = ({ darkMode, toggleDarkMode }) =
   return (
     <Dropdown menu={{ items }} trigger={["click"]}>
       <a onClick={(e) => e.preventDefault()}>
-        <Button shape="circle" type="primary">
+        <Button shape="circle" type="primary" aria-label="Menu do usuário">
           <UserOutlined />
         </Button>
       </a>

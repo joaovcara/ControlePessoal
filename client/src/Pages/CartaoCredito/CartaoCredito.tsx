@@ -21,8 +21,10 @@ import CartaoForm from "./CartaoForm";
 import CompraForm from "./CompraForm";
 import FaturaPagarForm from "./FaturaPagarForm";
 
+import { colors, metricCardStyle, pageShellStyle } from "../../styles/theme";
+
 const { Title, Text } = Typography;
-const colorBase = "#621d7e";
+const colorBase = colors.primary;
 
 const formatCurrency = (value: number) => `R$ ${value.toFixed(2).replace(".", ",")}`;
 
@@ -147,23 +149,17 @@ export default function CartaoCredito() {
   ];
 
   return (
-    <div
-      style={{
-        margin: isMobile ? 12 : 80,
-        padding: 10,
-        marginTop: 0,
-        minHeight: 280,
-      }}
-    >
-      <Row gutter={[16, 16]} justify="space-between" align="middle" style={{ marginBottom: 16 }}>
+    <div className="page-shell" style={pageShellStyle(isMobile)}>
+      <Row gutter={[16, 16]} justify="space-between" align="middle" style={{ marginBottom: 20 }}>
         <Col>
-          <Title level={4} style={{ margin: 0 }}>
-            <CreditCardOutlined /> Cartões
+          <Title level={4} className="page-heading" style={{ margin: 0 }}>
+            <span className="page-heading-icon"><CreditCardOutlined /></span> Cartões
           </Title>
         </Col>
         <Col>
           <Space wrap>
             <DatePicker
+              className="month-picker"
               picker="month"
               value={selectedMonth}
               onChange={(date) => date && setSelectedMonth(date)}
@@ -172,13 +168,7 @@ export default function CartaoCredito() {
                 return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
               }}
               allowClear={false}
-              style={{
-                background: colorBase,
-                color: "#FFF",
-                boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)",
-                border: "none",
-              }}
-              suffixIcon={<CalendarOutlined style={{ color: "#FFF" }} />}
+              suffixIcon={<CalendarOutlined />}
             />
             <Select
               placeholder="Selecione o cartão"
@@ -233,39 +223,39 @@ export default function CartaoCredito() {
       </Row>
 
       {!idCartao ? (
-        <Card style={{ border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
+        <Card className="surface-card">
           <Text type="secondary">Cadastre um cartão para começar a lançar compras e acompanhar a fatura.</Text>
         </Card>
       ) : (
         <>
           <Row gutter={[16, 16]}>
             <Col xs={24} md={6}>
-              <Card style={{ border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-                <Title level={5} style={{ margin: 0 }}>Limite</Title>
-                <Title level={3} style={{ margin: 0 }}>{formatCurrency(fatura?.limite ?? cartaoSelecionado?.limite as number ?? 0)}</Title>
+              <Card className="metric-card" style={metricCardStyle(colorBase)}>
+                <Title level={5} className="metric-label">Limite</Title>
+                <Title level={3} className="metric-value">{formatCurrency(fatura?.limite ?? cartaoSelecionado?.limite as number ?? 0)}</Title>
               </Card>
             </Col>
             <Col xs={24} md={6}>
-              <Card style={{ background: "#F44336", border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-                <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>Usado</Title>
-                <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>{formatCurrency(fatura?.limiteUsado ?? 0)}</Title>
+              <Card className="metric-card" style={metricCardStyle(colors.expense)}>
+                <Title level={5} className="metric-label">Usado</Title>
+                <Title level={3} className="metric-value">{formatCurrency(fatura?.limiteUsado ?? 0)}</Title>
               </Card>
             </Col>
             <Col xs={24} md={6}>
-              <Card style={{ background: "#4CAF50", border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-                <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>Disponível</Title>
-                <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>{formatCurrency(fatura?.limiteDisponivel ?? 0)}</Title>
+              <Card className="metric-card" style={metricCardStyle(colors.income)}>
+                <Title level={5} className="metric-label">Disponível</Title>
+                <Title level={3} className="metric-value">{formatCurrency(fatura?.limiteDisponivel ?? 0)}</Title>
               </Card>
             </Col>
             <Col xs={24} md={6}>
-              <Card style={{ background: colorBase, border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-                <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>Fatura do mês</Title>
-                <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>{formatCurrency(fatura?.valorTotal ?? 0)}</Title>
+              <Card className="metric-card" style={metricCardStyle(colors.primary)}>
+                <Title level={5} className="metric-label">Fatura do mês</Title>
+                <Title level={3} className="metric-value">{formatCurrency(fatura?.valorTotal ?? 0)}</Title>
               </Card>
             </Col>
           </Row>
 
-          <Card style={{ marginTop: 16, border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
+          <Card className="surface-card" style={{ marginTop: 16 }}>
             <Row justify="space-between" align="middle" gutter={[16, 16]} style={{ marginBottom: 16 }}>
               <Col>
                 <Space wrap>

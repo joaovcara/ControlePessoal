@@ -5,12 +5,11 @@ import { useNavigate, useLocation } from "react-router";
 import AuthLayout from "../../Layout/AuthLayout/AuthLayout";
 import ptBR from "antd/es/locale/pt_BR";
 import { ResetPassword } from "../../services/UsuarioService";
+import { authTheme } from "../../styles/theme";
 
 const ResetPasswordPage: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const colorBase = "#621d7e";
-
   const handleSubmit = async (values: { email: string; newPassword: string; confirmPassword: string }) => {
     // Recupera o token e o email da URL
     let token = new URLSearchParams(location.search).get("token") || "";
@@ -38,20 +37,7 @@ const ResetPasswordPage: React.FC = () => {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-        },
-        components: {
-          Input: {
-            colorBorder: colorBase,
-          },
-          Button: {
-            colorBorder: colorBase,
-          },
-        },
-      }}
+      theme={authTheme}
     >
       <AuthLayout
         title="Redefinir Senha"

@@ -1,10 +1,29 @@
 :root {
   font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+
+  --cp-primary: #621d7e;
+  --cp-navy: #00192a;
+  --cp-income: #4CAF50;
+  --cp-expense: #F44336;
+  --cp-balance: #2196F3;
+  --cp-warning: #FAAD14;
+  --cp-text: #1F1F1F;
+  --cp-page: #f6f4f8;
+  --cp-card: #ffffff;
+  --cp-border: #e8e1ec;
+  --cp-muted: #6f6774;
+}
+
+html[data-theme="dark"] {
+  --cp-text: #ffffff;
+  --cp-page: #141414;
+  --cp-card: #1f1f1f;
+  --cp-border: #303030;
+  --cp-muted: #b3b3b3;
 }
 
 html,
@@ -15,16 +34,147 @@ body,
 
 body {
   margin: 0;
+  background: var(--cp-page);
+  color: var(--cp-text);
 }
 
 .ant-btn {
-  box-shadow: none !important; /* Remove sombra */
+  box-shadow: none !important;
+}
+
+.ant-layout {
+  background: var(--cp-page) !important;
+}
+
+.ant-layout-sider-light {
+  background: var(--cp-card) !important;
+  border-right: 1px solid var(--cp-border);
+}
+
+.ant-layout-sider-dark {
+  border-right: 1px solid var(--cp-border);
 }
 
 .ant-layout-sider-children {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+.app-header {
+  min-height: 64px;
+  padding: 12px 28px !important;
+  background: transparent !important;
+}
+
+.app-header-user {
+  color: var(--cp-muted);
+  font-size: 14px;
+}
+
+.page-shell {
+  min-height: 280px;
+}
+
+.month-toolbar {
+  padding: 8px 28px 4px;
+}
+
+.page-surface {
+  background: var(--cp-card);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  padding: 20px 22px 16px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.page-heading-icon {
+  color: var(--cp-primary);
+  font-size: 20px;
+  display: inline-flex;
+}
+
+.surface-card.ant-card,
+.ant-card.surface-card {
+  border: 1px solid var(--cp-border) !important;
+  box-shadow: none !important;
+  border-radius: 14px;
+}
+
+.metric-card.ant-card {
+  height: 100%;
+  background: var(--cp-card) !important;
+  border: 1px solid var(--cp-border) !important;
+  border-left: 4px solid var(--metric-color, var(--cp-primary)) !important;
+  box-shadow: none !important;
+  border-radius: 14px;
+}
+
+.metric-card .metric-label {
+  margin: 0;
+  color: var(--cp-muted) !important;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.metric-card .metric-value {
+  margin: 6px 0 0;
+  color: var(--metric-color, var(--cp-primary)) !important;
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.month-picker.ant-picker {
+  background: var(--cp-card) !important;
+  border: 1px solid var(--cp-border) !important;
+  box-shadow: none !important;
+  border-radius: 10px;
+}
+
+.month-picker.ant-picker .ant-picker-input > input {
+  color: var(--cp-primary) !important;
+  font-weight: 600;
+}
+
+.month-picker .ant-picker-suffix,
+.month-picker .ant-picker-suffix .anticon {
+  color: var(--cp-primary) !important;
+}
+
+.month-nav-btn.ant-btn {
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--cp-border) !important;
+  color: var(--cp-primary) !important;
+  background: var(--cp-card) !important;
+}
+
+.auth-shell {
+  min-height: 100vh;
+  background: var(--cp-card);
+}
+
+.auth-hero {
+  background: linear-gradient(180deg, #621d7e 0%, #00192a 100%);
+}
+
+.auth-panel {
+  background: #fbfafc;
+}
+
+html[data-theme="dark"] .auth-panel {
+  background: #1f1f1f;
+}
+
+.auth-form-card {
+  width: 100%;
+  max-width: 400px;
 }
 
 .ant-modal {
@@ -37,6 +187,7 @@ body {
   flex-direction: column;
   max-height: calc(100dvh - 24px);
   overflow: hidden;
+  border-radius: 16px;
 }
 
 .ant-modal-header,
@@ -51,7 +202,28 @@ body {
   overscroll-behavior: contain;
 }
 
+.ant-table-wrapper .ant-table {
+  background: transparent;
+}
+
 @media (max-width: 768px) {
+  .app-header {
+    padding: 8px 16px !important;
+  }
+
+  .month-toolbar {
+    padding: 8px 12px 4px;
+  }
+
+  .page-surface {
+    padding: 16px 14px 12px;
+    border-radius: 14px;
+  }
+
+  .metric-card .metric-value {
+    font-size: 22px;
+  }
+
   .ant-modal {
     top: 12px;
     margin: 0 auto;

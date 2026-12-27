@@ -6,6 +6,7 @@ import { useUsuario } from "../../contexts/UsuarioContext";
 import { UsuarioType } from "../../Types/UsuarioType";
 import AuthLayout from "../../Layout/AuthLayout/AuthLayout";
 import ptBR from "antd/es/locale/pt_BR";
+import { authTheme } from "../../styles/theme";
 
 const { Text } = Typography;
 
@@ -16,8 +17,6 @@ const SignUp: React.FC = () => {
   const [user, setUser] = useState("");
   const [email, setEmail] = useState("");
   const [emailConfirm, setEmailConfirm] = useState("");
-  const colorBase = "#621d7e";
-
   const handleSubmit = async (values: UsuarioType) => {
     await create(values);
     navigate("/login");
@@ -26,20 +25,7 @@ const SignUp: React.FC = () => {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-        },
-        components: {
-          Input: {
-            colorBorder: colorBase
-          },
-          Button: {
-            colorBorder: colorBase
-          },
-        },
-      }}
+      theme={authTheme}
     >
       <AuthLayout
         title="Cadastro de Usuário"
