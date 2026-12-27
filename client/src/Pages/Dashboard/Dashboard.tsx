@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Card, Col, DatePicker, Row, Typography, Layout, List, Tooltip } from "antd";
 import { useDocumentoFinanceiro } from "../../contexts/DocumentoFinanceiroContext";
 import { DocumentoFinanceiroType } from "../../Types/DocumentoFinanceiroType";
-import { DollarCircleFilled, ShoppingFilled, AreaChartOutlined, DashboardOutlined, CalendarOutlined, ExclamationCircleOutlined, BankOutlined } from "@ant-design/icons";
+import { DollarCircleFilled, ShoppingFilled, AreaChartOutlined, DashboardOutlined, CalendarOutlined, ExclamationCircleOutlined, BankOutlined, CreditCardOutlined } from "@ant-design/icons";
+import { useCartaoCredito } from "../../contexts/CartaoCreditoContext";
+import { FaturaCartaoDashboardType } from "../../Types/CartaoCreditoType";
 import { useConta } from "../../contexts/ContaContext";
 import { ContaType } from "../../Types/ContaType";
 import { Icons } from "../../components/IconPicker/Icons";
@@ -25,8 +27,14 @@ const Dashboard: React.FC = () => {
   const [receitas, setReceitas] = useState<DocumentoFinanceiroType[]>([]);
   const { getAll } = useDocumentoFinanceiro();
   const { getSaldos } = useConta();
+  const { getDashboard } = useCartaoCredito();
   const [contasSaldo, setContasSaldo] = useState<ContaType[]>([]);
   const [totalUnificado, setTotalUnificado] = useState(0);
+  const [faturasDashboard, setFaturasDashboard] = useState<FaturaCartaoDashboardType>({
+    totalFaturas: 0,
+    faturas: [],
+    faturasAbertas: [],
+  });
   const isMobile = useMediaQuery({ maxWidth: 768 });
 
   useEffect(() => {
@@ -49,6 +57,15 @@ const Dashboard: React.FC = () => {
 
     fetchData();
   }, [selectedMonth, getAll]);
+
+  useEffect(() => {
+    const fetchFaturas = async () => {
+      const competencia = selectedMonth.startOf("month").format("YYYY-MM-DD");
+      setFaturasDashboard(await getDashboard(competencia));
+    };
+
+    fetchFaturas();
+  }, [selectedMonth, getDashboard]);
 
   useEffect(() => {
     const fetchSaldos = async () => {
@@ -220,6 +237,20 @@ const Dashboard: React.FC = () => {
         </Col>
       </Row>
       <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <Col xs={24} md={8}>
+          <Link to="/cartoes">
+            <Card style={{ background: colorBase, border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+              <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>
+                <CreditCardOutlined /> Faturas do mês
+              </Title>
+              <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>
+                R$ {faturasDashboard.totalFaturas.toFixed(2).replace(".", ",")}
+              </Title>
+            </Card>
+          </Link>
+        </Col>
+      </Row>
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
         <Col span={24}>
           <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
@@ -330,6 +361,42 @@ const Dashboard: React.FC = () => {
                 </List.Item>
               )}
             />
+          </Card>
+        </Col>
+      </Row>
+      <Row gutter={[16, 16]} style={{ marginTop: 16 }}>
+        <Col span={24}>
+          <Card style={{ border: "none", boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <Title style={{ color: colorBase, margin: 0 }} level={5}><CreditCardOutlined /> Faturas em aberto</Title>
+              <Title level={5} style={{ color: colorBase, margin: 0 }}>
+                R$ {faturasDashboard.faturasAbertas.reduce((acc, fatura) => acc + fatura.valorTotal, 0).toFixed(2).replace(".", ",")}
+              </Title>
+            </div>
+            {faturasDashboard.faturasAbertas.length > 0 ? (
+              <List
+                dataSource={faturasDashboard.faturasAbertas}
+                renderItem={item => (
+                  <List.Item>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                      <Text>{item.descricaoCartao}</Text>
+                      <div>
+                        <Tooltip title={`Vencimento em ${formatDate(item.dataVencimento)}`}>
+                          <Text>
+                            {isVencida(item.dataVencimento) && (
+                              <ExclamationCircleOutlined style={{ color: "#FAAD14" }} />
+                            )}
+                          </Text>
+                        </Tooltip>
+                        <Text strong> R$ {item.valorTotal.toFixed(2).replace(".", ",")}</Text>
+                      </div>
+                    </div>
+                  </List.Item>
+                )}
+              />
+            ) : (
+              <Text type="secondary">Nenhuma fatura em aberto neste mês</Text>
+            )}
           </Card>
         </Col>
       </Row>

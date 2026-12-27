@@ -31,6 +31,10 @@ using Core.V1.Financeiro.FluxoCaixa.Interfaces.Repositories;
 using Core.V1.Financeiro.FluxoCaixa.Repositories;
 using Core.V1.Financeiro.FluxoCaixa.Interfaces.Services;
 using Core.V1.Financeiro.FluxoCaixa.Services;
+using Core.V1.Financeiro.CartaoCredito.Interfaces.Repositories;
+using Core.V1.Financeiro.CartaoCredito.Repositories;
+using Core.V1.Financeiro.CartaoCredito.Interfaces.Services;
+using Core.V1.Financeiro.CartaoCredito.Services;
 
 namespace Core.IoC
 {
@@ -57,6 +61,13 @@ namespace Core.IoC
 
             services.AddScoped<IFluxoCaixaRepository, FluxoCaixaRepository>();
             services.AddScoped<IFluxoCaixaService, FluxoCaixaService>();
+
+            services.AddScoped<ICartaoCreditoRepository, CartaoCreditoRepository>();
+            services.AddScoped<ICartaoCreditoService, CartaoCreditoService>();
+            services.AddScoped<IFaturaCartaoRepository, FaturaCartaoRepository>();
+            services.AddScoped<IFaturaCartaoService, FaturaCartaoService>();
+            services.AddScoped<ICompraCartaoRepository, CompraCartaoRepository>();
+            services.AddScoped<ICompraCartaoService, CompraCartaoService>();
 
             services.AddScoped<ICategoriaRepository, CategoriaRepository>();
             services.AddScoped<ICategoriaService, CategoriaService>();

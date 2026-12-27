@@ -1,0 +1,238 @@
+import { createContext, useContext, ReactNode } from "react";
+import { notification } from "antd";
+import {
+  CartaoCreditoType,
+  CompraCartaoType,
+  FaturaCartaoDashboardType,
+  FaturaCartaoType,
+  FaturaPagamentoType,
+} from "../Types/CartaoCreditoType";
+import {
+  CreateCartao,
+  CreateCompra,
+  DeleteCartao,
+  DeleteCompra,
+  GetCartoes,
+  GetCompraById,
+  GetFatura,
+  GetFaturaDashboard,
+  PagarFatura,
+  ReabrirFatura,
+  UpdateCartao,
+  UpdateCompra,
+} from "../services/CartaoCreditoService";
+
+interface CartaoCreditoContextProps {
+  createCartao: (cartao: CartaoCreditoType) => Promise<boolean>;
+  updateCartao: (cartao: CartaoCreditoType) => Promise<boolean>;
+  deleteCartao: (id: number) => Promise<boolean>;
+  getCartoes: () => Promise<CartaoCreditoType[]>;
+  createCompra: (compra: CompraCartaoType) => Promise<boolean>;
+  updateCompra: (compra: CompraCartaoType) => Promise<boolean>;
+  deleteCompra: (id: number) => Promise<boolean>;
+  getCompraById: (id: number) => Promise<CompraCartaoType | undefined>;
+  getFatura: (idCartao: number, competencia: string) => Promise<FaturaCartaoType | undefined>;
+  getDashboard: (competencia: string) => Promise<FaturaCartaoDashboardType>;
+  pagarFatura: (id: number, pagamento: FaturaPagamentoType) => Promise<boolean>;
+  reabrirFatura: (id: number) => Promise<boolean>;
+}
+
+const CartaoCreditoContext = createContext<CartaoCreditoContextProps | undefined>(undefined);
+
+const dashboardVazio: FaturaCartaoDashboardType = {
+  totalFaturas: 0,
+  faturas: [],
+  faturasAbertas: [],
+};
+
+export const CartaoCreditoProvider = ({ children }: { children: ReactNode }) => {
+  const createCartao = async (cartao: CartaoCreditoType): Promise<boolean> => {
+    try {
+      await CreateCartao(cartao);
+      notification.success({ message: "Sucesso", description: "Cartão criado com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao criar cartão!",
+      });
+      return false;
+    }
+  };
+
+  const updateCartao = async (cartao: CartaoCreditoType): Promise<boolean> => {
+    try {
+      await UpdateCartao(cartao);
+      notification.success({ message: "Sucesso", description: "Cartão atualizado com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao atualizar cartão!",
+      });
+      return false;
+    }
+  };
+
+  const deleteCartao = async (id: number): Promise<boolean> => {
+    try {
+      await DeleteCartao(id);
+      notification.success({ message: "Sucesso", description: "Cartão deletado com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao deletar cartão!",
+      });
+      return false;
+    }
+  };
+
+  const getCartoes = async (): Promise<CartaoCreditoType[]> => {
+    try {
+      return await GetCartoes();
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao recuperar cartões!",
+      });
+      return [];
+    }
+  };
+
+  const createCompra = async (compra: CompraCartaoType): Promise<boolean> => {
+    try {
+      await CreateCompra(compra);
+      notification.success({ message: "Sucesso", description: "Compra cadastrada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao criar compra!",
+      });
+      return false;
+    }
+  };
+
+  const updateCompra = async (compra: CompraCartaoType): Promise<boolean> => {
+    try {
+      await UpdateCompra(compra);
+      notification.success({ message: "Sucesso", description: "Compra atualizada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao atualizar compra!",
+      });
+      return false;
+    }
+  };
+
+  const deleteCompra = async (id: number): Promise<boolean> => {
+    try {
+      await DeleteCompra(id);
+      notification.success({ message: "Sucesso", description: "Compra deletada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao deletar compra!",
+      });
+      return false;
+    }
+  };
+
+  const getCompraById = async (id: number): Promise<CompraCartaoType | undefined> => {
+    try {
+      return await GetCompraById(id);
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao recuperar compra!",
+      });
+      return undefined;
+    }
+  };
+
+  const getFatura = async (idCartao: number, competencia: string): Promise<FaturaCartaoType | undefined> => {
+    try {
+      return await GetFatura(idCartao, competencia);
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao recuperar fatura!",
+      });
+      return undefined;
+    }
+  };
+
+  const getDashboard = async (competencia: string): Promise<FaturaCartaoDashboardType> => {
+    try {
+      return await GetFaturaDashboard(competencia);
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao recuperar faturas!",
+      });
+      return dashboardVazio;
+    }
+  };
+
+  const pagarFatura = async (id: number, pagamento: FaturaPagamentoType): Promise<boolean> => {
+    try {
+      await PagarFatura(id, pagamento);
+      notification.success({ message: "Sucesso", description: "Fatura paga com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao pagar fatura!",
+      });
+      return false;
+    }
+  };
+
+  const reabrirFatura = async (id: number): Promise<boolean> => {
+    try {
+      await ReabrirFatura(id);
+      notification.success({ message: "Sucesso", description: "Fatura reaberta com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao reabrir fatura!",
+      });
+      return false;
+    }
+  };
+
+  return (
+    <CartaoCreditoContext.Provider
+      value={{
+        createCartao,
+        updateCartao,
+        deleteCartao,
+        getCartoes,
+        createCompra,
+        updateCompra,
+        deleteCompra,
+        getCompraById,
+        getFatura,
+        getDashboard,
+        pagarFatura,
+        reabrirFatura,
+      }}
+    >
+      {children}
+    </CartaoCreditoContext.Provider>
+  );
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const useCartaoCredito = () => {
+  const context = useContext(CartaoCreditoContext);
+  if (!context) {
+    throw new Error("useCartaoCredito deve ser usado dentro de um CartaoCreditoProvider");
+  }
+  return context;
+};

@@ -1,0 +1,86 @@
+export interface CartaoCreditoType {
+  id?: number;
+  descricao: string;
+  idBanco?: number | null;
+  bancoDescricao?: string;
+  bancoCor?: string;
+  limite: number | string;
+  diaFechamento: number;
+  diaVencimento: number;
+  idContaPagamento?: number | null;
+  descricaoContaPagamento?: string;
+  ativo?: boolean;
+  limiteUsado?: number;
+  limiteDisponivel?: number;
+}
+
+export interface CompraCartaoType {
+  id?: number;
+  idCartao: number;
+  descricao: string;
+  idCategoria: number;
+  descricaoCategoria?: string;
+  dataCompra: string;
+  valorTotal: number | string;
+  quantidadeParcelas?: number;
+  parcelado?: boolean;
+}
+
+export interface FaturaCartaoItemType {
+  idParcela: number;
+  idCompra: number;
+  dataCompra: string;
+  descricao: string;
+  idCategoria: number;
+  descricaoCategoria?: string;
+  corCategoria?: string;
+  iconeCategoria?: string;
+  numeroParcela: number;
+  totalParcelas: number;
+  valor: number;
+  valorTotalCompra: number;
+  quantidadeParcelas: number;
+}
+
+export interface FaturaCartaoType {
+  id: number;
+  idCartao: number;
+  descricaoCartao: string;
+  competencia: string;
+  dataFechamento: string;
+  dataVencimento: string;
+  dataPagamento?: string;
+  idConta?: number;
+  descricaoConta?: string;
+  valorPago?: number;
+  valorTotal: number;
+  status: string;
+  limite: number;
+  limiteUsado: number;
+  limiteDisponivel: number;
+  idContaPagamento?: number;
+  itens: FaturaCartaoItemType[];
+}
+
+export interface FaturaPagamentoType {
+  dataPagamento: string;
+  idConta: number;
+}
+
+export interface FaturaCartaoResumoType {
+  id: number;
+  idCartao: number;
+  descricaoCartao: string;
+  competencia: string;
+  dataFechamento: string;
+  dataVencimento: string;
+  dataPagamento?: string;
+  valorTotal: number;
+  status: string;
+}
+
+export interface FaturaCartaoDashboardType {
+  totalFaturas: number;
+  faturas: FaturaCartaoResumoType[];
+  faturasAbertas: FaturaCartaoResumoType[];
+}

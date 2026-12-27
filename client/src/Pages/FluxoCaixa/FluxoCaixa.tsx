@@ -28,6 +28,7 @@ const tipoLabel: Record<string, string> = {
   AjusteSaida: "Ajuste de saída",
   TransferenciaEntrada: "Transferência recebida",
   TransferenciaSaida: "Transferência enviada",
+  PagamentoFatura: "Pagamento de fatura",
 };
 
 export default function FluxoCaixa() {

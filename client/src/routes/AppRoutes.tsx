@@ -27,6 +27,8 @@ import { ContaProvider } from "../contexts/ContaContext";
 import Conta from "../Pages/Conta/Conta";
 import { DespesaFixaProvider } from "../contexts/DespesaFixaContext";
 import FluxoCaixa from "../Pages/FluxoCaixa/FluxoCaixa";
+import { CartaoCreditoProvider } from "../contexts/CartaoCreditoContext";
+import CartaoCredito from "../Pages/CartaoCredito/CartaoCredito";
 
 const AppRoutes: React.FC = () => {
   return (
@@ -94,7 +96,9 @@ const AppRoutes: React.FC = () => {
               element={
                 <DocumentoFinanceiroProvider tipoDocumento="Receita">
                   <ContaProvider>
-                    <Dashboard />
+                    <CartaoCreditoProvider>
+                      <Dashboard />
+                    </CartaoCreditoProvider>
                   </ContaProvider>
                 </DocumentoFinanceiroProvider>
               }
@@ -157,6 +161,20 @@ const AppRoutes: React.FC = () => {
                 <ContaProvider>
                   <FluxoCaixa />
                 </ContaProvider>
+              }
+            />
+
+            {/* Rotas de Cartões */}
+            <Route
+              path="cartoes"
+              element={
+                <CartaoCreditoProvider>
+                  <CategoriaProvider>
+                    <ContaProvider>
+                      <CartaoCredito />
+                    </ContaProvider>
+                  </CategoriaProvider>
+                </CartaoCreditoProvider>
               }
             />
 

@@ -262,6 +262,12 @@ namespace Core.V1.Financeiro.FluxoCaixa.Repositories
                             SELECT 1 FROM transferenciaconta
                              WHERE UsuarioId = @UsuarioId
                                AND (IdContaOrigem = @IdConta OR IdContaDestino = @IdConta)
+                        ) OR EXISTS (
+                            SELECT 1 FROM cartaocredito
+                             WHERE IdContaPagamento = @IdConta AND UsuarioId = @UsuarioId
+                        ) OR EXISTS (
+                            SELECT 1 FROM faturacartao
+                             WHERE IdConta = @IdConta AND UsuarioId = @UsuarioId
                         )";
             return await db.ExecuteScalarAsync<bool>(sql, new { IdConta = idConta, UsuarioId = usuarioId });
         }

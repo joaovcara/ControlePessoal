@@ -1,4 +1,4 @@
-import { BankOutlined, DashboardOutlined, DollarOutlined, FundOutlined, ShoppingOutlined, TagsOutlined } from "@ant-design/icons";
+import { BankOutlined, CreditCardOutlined, DashboardOutlined, DollarOutlined, FundOutlined, ShoppingOutlined, TagsOutlined } from "@ant-design/icons";
 import { MenuProps } from "antd";
 
 export type MenuItem = Required<MenuProps>["items"][number];
@@ -56,6 +56,15 @@ export const menuItems: MenuItem[] = [
       key: "fluxo-caixa",
       label: "Fluxo de Caixa",
       icon: <FundOutlined />
+    },
+
+  /**
+   * Cartões
+   */
+    {
+      key: "cartoes",
+      label: "Cartões",
+      icon: <CreditCardOutlined />
     },
 
 ];
