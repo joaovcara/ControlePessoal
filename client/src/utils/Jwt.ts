@@ -9,7 +9,16 @@ export function parseJwt(token: string) {
 }
 
 export function isTokenExpired(token: string) {
-  const decodedToken = parseJwt(token);
-  const currentTime = Math.floor(Date.now() / 1000);
-  return decodedToken.exp < currentTime;
+  try {
+    const decodedToken = parseJwt(token);
+    const currentTime = Math.floor(Date.now() / 1000);
+    return decodedToken.exp < currentTime;
+  } catch {
+    return true;
+  }
+}
+
+export function hasValidSession() {
+  const token = localStorage.getItem("token");
+  return !!token && !isTokenExpired(token);
 }

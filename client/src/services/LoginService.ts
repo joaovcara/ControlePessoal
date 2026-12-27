@@ -1,4 +1,5 @@
 import Api from "./Api";
+import { endSession } from "./authSession";
 
 /**
  * Função de login
@@ -22,14 +23,7 @@ export const Login = async (user: string, password: string) => {
  * Função de logout
  */
 export const Logout = () => {
-  // Remove os dados da sessão
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
-
-  // Redireciona para a rota de login
-  setTimeout(() => {
-    window.location.href = "/controlepessoal/login";
-  }, 2000);
+  endSession("logout");
 };
 
 /**

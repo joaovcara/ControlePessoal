@@ -1,6 +1,8 @@
-import { createContext, useContext, useState, ReactNode } from "react";
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router";
-import { CheckApi, Login, Logout } from "../services/LoginService";
+import { CheckApi, Login } from "../services/LoginService";
+import { AUTH_SESSION_ENDED_EVENT, clearSessionStorage, endSession } from "../services/authSession";
+import { hasValidSession, isTokenExpired } from "../utils/Jwt";
 import { notification } from "antd";
 
 interface LoginContextProps {
@@ -13,12 +15,59 @@ interface LoginContextProps {
 
 const LoginContext = createContext<LoginContextProps | undefined>(undefined);
 
+const getInitialAuthState = () => {
+  const token = localStorage.getItem("token");
+
+  if (token && isTokenExpired(token)) {
+    clearSessionStorage();
+    return false;
+  }
+
+  return hasValidSession();
+};
+
 export const LoginProvider = ({ children }: { children: ReactNode }) => {
-  const [isLoginAutenticated, setIsLoginAutenticated] = useState<boolean>(!!localStorage.getItem("token"));
-  const [user, setUser] = useState<string | null>(localStorage.getItem("user"));
+  const [isLoginAutenticated, setIsLoginAutenticated] = useState<boolean>(getInitialAuthState);
+  const [user, setUser] = useState<string | null>(
+    hasValidSession() ? localStorage.getItem("user") : null
+  );
   const navigate = useNavigate();
 
-  // Função de login
+  const applyLoggedOutState = useCallback(() => {
+    setIsLoginAutenticated(false);
+    setUser(null);
+    navigate("/login", { replace: true });
+  }, [navigate]);
+
+  useEffect(() => {
+    const handleSessionEnded = () => {
+      applyLoggedOutState();
+    };
+
+    window.addEventListener(AUTH_SESSION_ENDED_EVENT, handleSessionEnded);
+    return () => {
+      window.removeEventListener(AUTH_SESSION_ENDED_EVENT, handleSessionEnded);
+    };
+  }, [applyLoggedOutState]);
+
+  useEffect(() => {
+    const checkSession = () => {
+      const token = localStorage.getItem("token");
+
+      if (token && isTokenExpired(token)) {
+        notification.warning({
+          message: "Sessão expirada",
+          description: "Faça login novamente para continuar.",
+        });
+        endSession("expired");
+      }
+    };
+
+    checkSession();
+    const intervalId = window.setInterval(checkSession, 30000);
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   const login = async (user: string, password: string) => {
     const isApiAvailable = await CheckApi();
 
@@ -46,11 +95,8 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
     }
   };
 
-  // Função de logout
   const logout = () => {
-    setIsLoginAutenticated(false);
-    setUser(null);
-    Logout();
+    endSession("logout");
   };
 
   const updateUserName = (nome: string) => {

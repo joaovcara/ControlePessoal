@@ -4,7 +4,7 @@ import { useLogin } from "../contexts/LoginContext";
 const ProtectedRoute = () => {
   const { isLoginAutenticated } = useLogin();
 
-  return isLoginAutenticated ? <Outlet /> : <Navigate to="/login" />;
+  return isLoginAutenticated ? <Outlet /> : <Navigate to="/login" replace />;
 };
 
 export default ProtectedRoute;

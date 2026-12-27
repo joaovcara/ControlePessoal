@@ -1,35 +1,50 @@
 import axios from "axios";
-import { Logout } from "./LoginService";
+import { notification } from "antd";
+import { endSession } from "./authSession";
 import { isTokenExpired } from "../utils/Jwt";
 
-// Identifica o ambiente atual
 const apiUrl = import.meta.env.VITE_API_URL;
 
-// Cria a instância do axios
+const publicEndpoints = [
+  "/Login/login",
+  "/Login/ping",
+  "/Usuario/create",
+  "/Usuario/requestPasswordReset",
+  "/Usuario/resetPassword",
+];
+
+const isPublicRequest = (url?: string) => {
+  if (!url) {
+    return false;
+  }
+
+  return publicEndpoints.some((endpoint) => url.includes(endpoint));
+};
+
 const Api = axios.create({
   baseURL: apiUrl,
   headers: { "Content-Type": "application/json" },
 });
 
-// Interceptor de Request (Autenticação)
 Api.interceptors.request.use(
   (config) => {
+    if (isPublicRequest(config.url)) {
+      return config;
+    }
+
     const token = localStorage.getItem("token");
 
     if (token) {
       if (isTokenExpired(token)) {
-        alert("Sessão Expirada");
-        Logout();
-
-        // Cancela a requisição para evitar que vá ao response
-        const cancelSource = axios.CancelToken.source();
-        config.cancelToken = cancelSource.token;
-        cancelSource.cancel("Sessão Expirada");
+        notification.warning({
+          message: "Sessão expirada",
+          description: "Faça login novamente para continuar.",
+        });
+        endSession("expired");
 
         return Promise.reject(new axios.Cancel("Sessão Expirada"));
       }
 
-      // Adiciona o token ao cabeçalho
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -38,25 +53,23 @@ Api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Interceptor de Response (Tratamento de Erros)
 Api.interceptors.response.use(
   (response) => response,
   (error) => {
-    // Ignora requisições canceladas
     if (axios.isCancel(error)) {
       return Promise.reject(error);
     }
 
     if (error.response) {
       const { status } = error.response;
+      const requestUrl = error.config?.url as string | undefined;
 
-      if (status === 401) {
-        Logout();
+      if (status === 401 && !isPublicRequest(requestUrl)) {
+        endSession("unauthorized");
         return Promise.reject(new Error("Não Autorizado"));
       }
 
       if (status >= 500) {
-        Logout();
         return Promise.reject(new Error("API Indisponível"));
       }
     }
