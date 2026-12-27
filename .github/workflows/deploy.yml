@@ -90,7 +90,7 @@ jobs:
           import json, os, urllib.request
           from datetime import datetime, timezone
 
-          with urllib.request.urlopen("http://127.0.0.1:8082/version.json", timeout=5) as response:
+          with urllib.request.urlopen("http://127.0.0.1:8084/version.json", timeout=5) as response:
               data = json.load(response)
           print(data)
           build = datetime.fromisoformat(data["buildTime"].replace("Z", "+00:00"))
