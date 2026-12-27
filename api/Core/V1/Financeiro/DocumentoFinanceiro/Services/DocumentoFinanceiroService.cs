@@ -32,8 +32,6 @@ namespace Core.V1.Financeiro.DocumentoFinanceiro.Services
                 return await _documentoFinanceiroRepository.AddAsync(documentoFinanceiro);
 
             var quantidadeParcelas = documentoFinanceiro.QuantidadeParcelas!.Value;
-            if (quantidadeParcelas > 60)
-                throw new InvalidOperationException("Informe no máximo 60 parcelas.");
 
             if (documentoFinanceiro.Valor <= 0)
                 throw new InvalidOperationException("Informe um valor maior que zero.");
