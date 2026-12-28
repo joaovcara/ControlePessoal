@@ -91,12 +91,21 @@ export const authTheme: ThemeConfig = {
   token: {
     colorPrimary: colors.primary,
     colorInfo: colors.primary,
-    colorBorder: surfaces.lightBorder,
+    colorBgContainer: "transparent",
+    colorBorder: "rgba(98, 29, 126, 0.52)",
     borderRadius: 8,
     fontFamily: "Inter, system-ui, Avenir, Helvetica, Arial, sans-serif",
     fontWeightStrong: 400,
     boxShadow: "none",
     boxShadowSecondary: "none",
+  },
+  components: {
+    Input: {
+      colorBgContainer: "transparent",
+      activeBg: "transparent",
+      hoverBg: "transparent",
+      addonBg: "transparent",
+    },
   },
 };
 
