@@ -10,7 +10,6 @@ import TableActions from "../../components/Table/TableActions";
 import ModalConfirm from "../../components/Modal/ModalConfirm";
 import DespesaFixaForm from "./DespesaFixaForm";
 import { handleDownloadCSV } from "../../utils/ExportToCsv";
-import { useMediaQuery } from "react-responsive";
 
 interface DespesaFixaProps {
   onVoltar: () => void;
@@ -25,7 +24,6 @@ export default function DespesaFixa({ onVoltar }: DespesaFixaProps) {
   const [isModalConfirmOpen, setIsModalConfirmOpen] = useState(false);
   const [despesaFixaToDelete, setDespesaFixaToDelete] = useState<DespesaFixaType | undefined>(undefined);
   const [despesaFixaToDesativar, setDespesaFixaToDesativar] = useState<DespesaFixaType | undefined>(undefined);
-  const isMobile = useMediaQuery({ maxWidth: 768 });
 
   const fetchDespesasFixas = useCallback(async () => {
     setLoading(true);
@@ -75,14 +73,14 @@ export default function DespesaFixa({ onVoltar }: DespesaFixaProps) {
 
   return (
     <>
-      <div style={{ margin: "20px 20px 0", marginInline: isMobile ? 20 : 80 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={onVoltar}>
-          Voltar para despesas
-        </Button>
-      </div>
       <Pagina<DespesaFixaType>
         pageTitle="Despesas Fixas"
         pageIcon={<RetweetOutlined />}
+        toolbar={
+          <Button icon={<ArrowLeftOutlined />} onClick={onVoltar}>
+            Voltar para despesas
+          </Button>
+        }
         dataSource={despesasFixas}
         columns={columns.map((col) => {
           if ("dataIndex" in col && col.dataIndex === "action") {

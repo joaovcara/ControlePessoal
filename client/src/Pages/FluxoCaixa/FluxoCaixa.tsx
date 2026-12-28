@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Col, DatePicker, Row, Select, Space, Table, Typography } from "antd";
+import { Button, Card, Col, DatePicker, Row, Select, Table, Typography } from "antd";
 import { CalendarOutlined, DeleteFilled, FundOutlined, SwapOutlined } from "@ant-design/icons";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
@@ -15,9 +15,11 @@ import ModalConfirm from "../../components/Modal/ModalConfirm";
 import AjusteForm from "./AjusteForm";
 import TransferenciaForm from "./TransferenciaForm";
 import { notification } from "antd";
+import { colors, metricCardStyle, pageShellStyle } from "../../styles/theme";
+import PageHeader from "../../Layout/PageHeader/PageHeader";
 
 const { Title, Text } = Typography;
-const colorBase = "#621d7e";
+const colorBase = colors.primary;
 
 const formatCurrency = (value: number) => `R$ ${value.toFixed(2).replace(".", ",")}`;
 
@@ -122,7 +124,7 @@ export default function FluxoCaixa() {
       title: "Valor",
       dataIndex: "valor",
       render: (value: number, record: MovimentacaoContaType) => (
-        <Text style={{ color: record.entrada ? "#4CAF50" : "#F44336" }}>
+        <Text style={{ color: record.entrada ? colors.income : colors.expense }}>
           {record.entrada ? "+" : "-"} {formatCurrency(value)}
         </Text>
       ),
@@ -153,88 +155,75 @@ export default function FluxoCaixa() {
   ];
 
   return (
-    <div
-      style={{
-        margin: isMobile ? 12 : 80,
-        padding: 10,
-        marginTop: 0,
-        minHeight: 280,
-      }}
-    >
-      <Row gutter={[16, 16]} justify="space-between" align="middle" style={{ marginBottom: 16 }}>
-        <Col>
-          <Title level={4} style={{ margin: 0 }}>
-            <FundOutlined /> Fluxo de Caixa
-          </Title>
-        </Col>
-        <Col>
-          <Space wrap>
-            <DatePicker
-              picker="month"
-              value={selectedMonth}
-              onChange={(date) => date && setSelectedMonth(date)}
-              format={(date) => {
-                const monthName = date.format("MMMM/YYYY");
-                return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
-              }}
-              allowClear={false}
-              style={{
-                background: colorBase,
-                color: "#FFF",
-                boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)",
-                border: "none",
-              }}
-              suffixIcon={<CalendarOutlined style={{ color: "#FFF" }} />}
-            />
-            <Select
-              allowClear
-              placeholder="Todas as contas"
-              style={{ minWidth: 200 }}
-              value={idConta}
-              onChange={(value) => setIdConta(value)}
-            >
-              {contas.map((conta) => (
-                <Select.Option key={conta.id} value={conta.id}>
-                  {conta.descricao}
-                </Select.Option>
-              ))}
-            </Select>
-            <Button onClick={() => setIsModalAjusteOpen(true)}>Ajuste</Button>
-            <Button type="primary" icon={<SwapOutlined />} onClick={() => setIsModalTransferenciaOpen(true)}>
-              Transferência
-            </Button>
-          </Space>
-        </Col>
-      </Row>
+    <div className="page-shell" style={pageShellStyle(isMobile)}>
+      <PageHeader
+        title="Fluxo de Caixa"
+        icon={<FundOutlined />}
+        extra={
+          <div className="page-filters">
+        <DatePicker
+          className="month-picker"
+          picker="month"
+          value={selectedMonth}
+          onChange={(date) => date && setSelectedMonth(date)}
+          format={(date) => {
+            const monthName = date.format("MMMM/YYYY");
+            return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
+          }}
+          allowClear={false}
+          suffixIcon={<CalendarOutlined />}
+        />
+        <Select
+          className="page-filter-control"
+          allowClear
+          placeholder="Todas as contas"
+          value={idConta}
+          onChange={(value) => setIdConta(value)}
+        >
+          {contas.map((conta) => (
+            <Select.Option key={conta.id} value={conta.id}>
+              {conta.descricao}
+            </Select.Option>
+          ))}
+        </Select>
+        <div className="page-filter-actions">
+          <Button onClick={() => setIsModalAjusteOpen(true)}>Ajuste</Button>
+          <Button type="primary" icon={<SwapOutlined />} onClick={() => setIsModalTransferenciaOpen(true)}>
+            Transferência
+          </Button>
+        </div>
+          </div>
+        }
+      />
 
-      <Row gutter={[16, 16]}>
-        <Col xs={24} md={6}>
-          <Card style={{ border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-            <Title level={5} style={{ margin: 0 }}>Saldo anterior</Title>
-            <Title level={3} style={{ margin: 0 }}>{formatCurrency(fluxo.saldoAnterior)}</Title>
+      <Row gutter={[12, 12]}>
+        <Col xs={12} md={6}>
+          <Card className="metric-card" style={metricCardStyle(colorBase)}>
+            <Title level={5} className="metric-label">Saldo anterior</Title>
+            <Title level={3} className="metric-value">{formatCurrency(fluxo.saldoAnterior)}</Title>
           </Card>
         </Col>
-        <Col xs={24} md={6}>
-          <Card style={{ background: "#4CAF50", border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-            <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>Entradas</Title>
-            <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>{formatCurrency(fluxo.entradas)}</Title>
+        <Col xs={12} md={6}>
+          <Card className="metric-card" style={metricCardStyle(colors.income)}>
+            <Title level={5} className="metric-label">Entradas</Title>
+            <Title level={3} className="metric-value">{formatCurrency(fluxo.entradas)}</Title>
           </Card>
         </Col>
-        <Col xs={24} md={6}>
-          <Card style={{ background: "#F44336", border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-            <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>Saídas</Title>
-            <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>{formatCurrency(fluxo.saidas)}</Title>
+        <Col xs={12} md={6}>
+          <Card className="metric-card" style={metricCardStyle(colors.expense)}>
+            <Title level={5} className="metric-label">Saídas</Title>
+            <Title level={3} className="metric-value">{formatCurrency(fluxo.saidas)}</Title>
           </Card>
         </Col>
-        <Col xs={24} md={6}>
-          <Card style={{ background: colorBase, border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
-            <Title level={5} style={{ color: "#FFFFFF", margin: 0 }}>Saldo final</Title>
-            <Title level={3} style={{ color: "#FFFFFF", margin: 0 }}>{formatCurrency(fluxo.saldoFinal)}</Title>
+        <Col xs={12} md={6}>
+          <Card className="metric-card" style={metricCardStyle(colors.primary)}>
+            <Title level={5} className="metric-label">Saldo final</Title>
+            <Title level={3} className="metric-value">{formatCurrency(fluxo.saldoFinal)}</Title>
           </Card>
         </Col>
       </Row>
 
-      <Card style={{ marginTop: 16, border: "none", boxShadow: "0px 1px 2px rgba(0, 0, 0, 0.2)" }}>
+      <Card className="surface-card" style={{ marginTop: 16 }}>
         <Table
           rowKey="id"
           dataSource={fluxo.movimentos}

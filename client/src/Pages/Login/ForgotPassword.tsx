@@ -5,12 +5,13 @@ import { useNavigate } from "react-router";
 import AuthLayout from "../../Layout/AuthLayout/AuthLayout";
 import ptBR from "antd/es/locale/pt_BR";
 import { RequestPasswordReset } from "../../services/UsuarioService";
+import { authTheme, colors } from "../../styles/theme";
 
 const { Text } = Typography;
 
 const ForgotPassword: React.FC = () => {
   const navigate = useNavigate();
-  const colorBase = "#621d7e";
+  const colorBase = colors.primary;
 
   const handleSubmit = async (values: { email: string }) => {
     const { email } = values;
@@ -62,34 +63,17 @@ const ForgotPassword: React.FC = () => {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-        },
-        components: {
-          Input: {
-            colorBorder: colorBase
-          },
-          Button: {
-            colorBorder: colorBase
-          },
-        },
-      }}
+      theme={authTheme}
     >
       <AuthLayout
         title="Recuperação de Senha"
         description="Qual o email da conta que você esqueceu a senha?"
       >
         <Form
+          className="auth-form"
           initialValues={{ remember: true }}
           onFinish={handleSubmit}
           autoComplete="off"
-          style={{
-            maxWidth: 500,
-            margin: "0 auto",
-            width: "100%",
-          }}
         >
           <Form.Item
             name="email"
@@ -102,15 +86,13 @@ const ForgotPassword: React.FC = () => {
             />
           </Form.Item>
 
-          <Form.Item
-            style={{ display: "flex", justifyContent: "flex-end" }}
-          >
-            <Button size="large" type="primary" htmlType="submit">
+          <Form.Item>
+            <Button size="large" type="primary" htmlType="submit" block>
               Enviar
             </Button>
           </Form.Item>
 
-          <Form.Item>
+          <Form.Item className="auth-footer">
             <Text type="secondary">
               Voltar para tela de <a onClick={() => navigate("/login")}>Login</a>
             </Text>

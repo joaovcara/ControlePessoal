@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Button, Form, Input, Row, Col, Typography, ConfigProvider } from "antd";
+import { Button, Form, Input, Typography, ConfigProvider } from "antd";
 import { LockOutlined, UserOutlined } from "@ant-design/icons";
 import { useNavigate } from "react-router";
 import { useLogin } from "../../contexts/LoginContext";
 import AuthLayout from "../../Layout/AuthLayout/AuthLayout";
 import ptBR from "antd/es/locale/pt_BR";
+import { authTheme } from "../../styles/theme";
 
 const { Text } = Typography;
 
@@ -13,8 +14,6 @@ const SignIn: React.FC = () => {
   const { login } = useLogin();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const colorBase = "#621d7e";
-
   const handleSubmit = async (values: { username: string; password: string }) => {
     const { username, password } = values;
     await login(username, password);
@@ -23,29 +22,16 @@ const SignIn: React.FC = () => {
   return (
     <ConfigProvider
       locale={ptBR}
-      theme={{
-        token: {
-          colorPrimary: colorBase,
-          colorInfo: colorBase,
-        },
-        components: {
-          Input: {
-            colorBorder: colorBase
-          },
-          Button: {
-            colorBorder: colorBase
-          },
-        },
-      }}
+      theme={authTheme}
     >
       <AuthLayout
         title="Bem-vindo de volta!"
         description="Faça login para continuar"
       >
         <Form
+          className="auth-form"
           name="login"
           initialValues={{ remember: true }}
-          style={{ padding: 20 }}
           onFinish={handleSubmit}
         >
           <Form.Item
@@ -76,18 +62,16 @@ const SignIn: React.FC = () => {
             />
           </Form.Item>
           <Form.Item>
-            <Row justify="end">
-              <Col>
-                <a onClick={() => navigate("/forgot")}>Esqueci minha senha</a>
-              </Col>
-            </Row>
+            <div className="auth-links">
+              <a onClick={() => navigate("/forgot")}>Esqueci minha senha</a>
+            </div>
           </Form.Item>
           <Form.Item>
             <Button size="large" block type="primary" htmlType="submit">
               Entrar
             </Button>
           </Form.Item>
-          <Form.Item>
+          <Form.Item className="auth-footer">
             <Text type="secondary">
               Ainda não possui conta?{" "}
               <a onClick={() => navigate("/registro")}>Registre-se</a>

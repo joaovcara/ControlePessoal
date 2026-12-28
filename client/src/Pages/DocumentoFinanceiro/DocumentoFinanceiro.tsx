@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Row, Col, DatePicker, Button, Modal } from "antd";
+import { DatePicker, Button, Modal } from "antd";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import Pagina from "../../Layout/Pagina/Pagina";
@@ -18,7 +18,6 @@ import DocumentoFinanceiroPagarForm from "./DocumentoFinanceiroPagarForm";
 import DespesaFixa from "../DespesaFixa/DespesaFixa";
 
 type DocumentoFinanceiroReopenType = Pick<DocumentoFinanceiroType, 'id' | 'dataPagamento' | 'valor' | 'idCategoria'>;
-const colorBase = "#621d7e";
 
 export default function DocumentoFinanceiro() {
   const { getAll, delete: deleteDocumentoFinanceiro, tipoDocumento, pagamento } = useDocumentoFinanceiro();
@@ -187,57 +186,36 @@ export default function DocumentoFinanceiro() {
 
   return (
     <>
-      <Row gutter={[16, 16]} justify="center" align="middle" style={{ marginBottom: 16, width: "100%" }}>
-        <Col style={{ padding: 0 }}>
-          <Button
-            icon={<LeftOutlined />}
-            onClick={() => handleMonthChange("prev")}
-            style={{ 
-              margin: 0,
-              backgroundColor: colorBase,
-              color: "#FFF",
-              border: "none",               
-              maxWidth: 30,
-              maxHeight: 30,
-            }}
-          />
-        </Col>
-        <Col>
-          <DatePicker
-            picker="month"
-            value={selectedMonth}
-            onChange={handleDateChange}
-            format={(date) => {
-              const monthName = date.format("MMMM/YYYY");
-              return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase(); // Primeira letra maiúscula e as demais minúsculas
-            }}
-            allowClear={false}
-            style={{
-              background: colorBase,
-              color: "#FFF",
-              boxShadow: '0px 1px 2px rgba(0, 0, 0, 0.2)',
-              border: "none"
-            }}
-            suffixIcon={<CalendarOutlined style={{ color: "#FFF" }} />}
-          />
-        </Col>
-        <Col style={{ padding: 0 }}>
-          <Button
-            icon={<RightOutlined />}
-            onClick={() => handleMonthChange("next")}
-            style={{ 
-              margin: 0,
-              backgroundColor: colorBase,
-              color: "#FFF",
-              border: "none",
-              maxWidth: 30,
-              maxHeight: 30,
-            }}
-          />
-        </Col>
-      </Row>
       <Pagina<DocumentoFinanceiroType>
         pageTitle={tipoDocumento ?? ""}
+        toolbar={
+          <div className="month-nav">
+            <Button
+              className="month-nav-btn"
+              icon={<LeftOutlined />}
+              onClick={() => handleMonthChange("prev")}
+              aria-label="Mês anterior"
+            />
+            <DatePicker
+              className="month-picker"
+              picker="month"
+              value={selectedMonth}
+              onChange={handleDateChange}
+              format={(date) => {
+                const monthName = date.format("MMMM/YYYY");
+                return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
+              }}
+              allowClear={false}
+              suffixIcon={<CalendarOutlined />}
+            />
+            <Button
+              className="month-nav-btn"
+              icon={<RightOutlined />}
+              onClick={() => handleMonthChange("next")}
+              aria-label="Próximo mês"
+            />
+          </div>
+        }
         pageIcon={
           tipoDocumento == "Receita" ? (
             <DollarCircleOutlined />
