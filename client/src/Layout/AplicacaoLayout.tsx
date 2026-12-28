@@ -13,8 +13,11 @@ import { appTheme } from "../styles/theme";
 const { Text } = Typography;
 const { Header, Content } = Layout;
 
+const isMobileViewport = () =>
+  typeof window !== "undefined" && window.matchMedia("(max-width: 768px)").matches;
+
 export default function AplicacaoLayout() {
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(isMobileViewport);
   const { user } = useLogin();
   const [darkMode, setDarkMode] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: 768 });
@@ -26,6 +29,10 @@ export default function AplicacaoLayout() {
       setDarkMode(savedTheme === "dark");
     }
   }, []);
+
+  useEffect(() => {
+    setCollapsed(isMobile);
+  }, [isMobile]);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", darkMode ? "dark" : "light");
