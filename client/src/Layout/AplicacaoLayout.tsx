@@ -31,7 +31,7 @@ export default function AplicacaoLayout() {
   }, []);
 
   useEffect(() => {
-    setCollapsed(isMobile);
+    setCollapsed(isMobile || isMobileViewport());
   }, [isMobile]);
 
   useEffect(() => {
