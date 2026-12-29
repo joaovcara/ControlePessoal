@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, Col, DatePicker, Row, Select, Space, Table, Tag, Typography } from "antd";
+import { Button, Card, Col, Row, Select, Space, Table, Tag, Typography } from "antd";
 import {
-  CalendarOutlined,
   CreditCardOutlined,
   DeleteFilled,
   EditFilled,
@@ -9,6 +8,7 @@ import {
   RetweetOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
+import MonthNav from "../../components/MonthNav/MonthNav";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import { useMediaQuery } from "react-responsive";
@@ -165,18 +165,7 @@ export default function CartaoCredito() {
         icon={<CreditCardOutlined />}
         extra={
           <div className="page-filters">
-        <DatePicker
-          className="month-picker"
-          picker="month"
-          value={selectedMonth}
-          onChange={(date) => date && setSelectedMonth(date)}
-          format={(date) => {
-            const monthName = date.format("MMMM/YYYY");
-            return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
-          }}
-          allowClear={false}
-          suffixIcon={<CalendarOutlined />}
-        />
+        <MonthNav value={selectedMonth} onChange={setSelectedMonth} />
         <Select
           className="page-filter-control"
           placeholder="Selecione o cartão"

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { Card, Col, DatePicker, Row, Typography, Layout, List, Tooltip } from "antd";
+import { Card, Col, Row, Typography, Layout, List, Tooltip } from "antd";
 import { useDocumentoFinanceiro } from "../../contexts/DocumentoFinanceiroContext";
 import { DocumentoFinanceiroType } from "../../Types/DocumentoFinanceiroType";
-import { DollarCircleFilled, ShoppingFilled, AreaChartOutlined, DashboardOutlined, CalendarOutlined, ExclamationCircleOutlined, BankOutlined, CreditCardOutlined } from "@ant-design/icons";
+import { DollarCircleFilled, ShoppingFilled, AreaChartOutlined, DashboardOutlined, ExclamationCircleOutlined, BankOutlined, CreditCardOutlined } from "@ant-design/icons";
+import MonthNav from "../../components/MonthNav/MonthNav";
 import { useCartaoCredito } from "../../contexts/CartaoCreditoContext";
 import { FaturaCartaoDashboardType } from "../../Types/CartaoCreditoType";
 import { useConta } from "../../contexts/ContaContext";
@@ -98,12 +99,6 @@ const Dashboard: React.FC = () => {
   const totalDespesasEmAberto = despesasEmAberto.reduce((acc, despesa) => acc + despesa.valor, 0);
   const totalReceitasEmAberto = receitasEmAberto.reduce((acc, receita) => acc + receita.valor, 0);
 
-  const handleMonthChange = (date: dayjs.Dayjs | null) => {
-    if (date) {
-      setSelectedMonth(date);
-    }
-  };
-
   const isVencida = (dataVencimento: string) => {
     return dayjs(dataVencimento).isBefore(dayjs(), 'day');
   };
@@ -169,23 +164,7 @@ const Dashboard: React.FC = () => {
       <PageHeader
         title="Dashboard"
         icon={<DashboardOutlined />}
-        extra={
-          <DatePicker
-            className="month-picker"
-            size="middle"
-            picker="month"
-            value={selectedMonth}
-            onChange={handleMonthChange}
-            format={(date) => {
-              const monthName = date.format("MMMM/YYYY");
-              return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
-            }}
-            inputReadOnly={true}
-            allowClear={false}
-            placeholder="Selecione o mês"
-            suffixIcon={<CalendarOutlined />}
-          />
-        }
+        extra={<MonthNav value={selectedMonth} onChange={setSelectedMonth} />}
       />
 
       <Row gutter={[12, 12]}>

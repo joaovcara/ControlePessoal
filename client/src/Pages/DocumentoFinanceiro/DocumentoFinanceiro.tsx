@@ -1,9 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
-import { DatePicker, Button, Modal } from "antd";
+import { Button, Modal } from "antd";
 import dayjs from "dayjs";
 import "dayjs/locale/pt-br";
 import Pagina from "../../Layout/Pagina/Pagina";
-import { DollarCircleOutlined, ShoppingOutlined, LeftOutlined, RightOutlined, CalendarOutlined, RetweetOutlined } from "@ant-design/icons";
+import { DollarCircleOutlined, ShoppingOutlined, RetweetOutlined } from "@ant-design/icons";
+import MonthNav from "../../components/MonthNav/MonthNav";
 import { DocumentoFinanceiroType } from "../../Types/DocumentoFinanceiroType";
 import { useLoading } from "../../contexts/PaginaContext";
 import columns from "./DocumentoFinanceiroData";
@@ -93,12 +94,6 @@ export default function DocumentoFinanceiro() {
     fetchDocumentoFinanceiros();
   }, [fetchDocumentoFinanceiros]);
 
-  const handleDateChange = (date: dayjs.Dayjs | null) => {
-    if (date) {
-      setSelectedMonth(date);
-    }
-  };
-
   const handleModalClose = () => {
     setIsModalOpen(false);
     setEditingDocumentoFinanceiro(undefined);
@@ -174,12 +169,6 @@ export default function DocumentoFinanceiro() {
     setIsModalReopenOpen(false);
   };
 
-  const handleMonthChange = (direction: "prev" | "next") => {
-    setSelectedMonth((prevMonth) =>
-      direction === "prev" ? prevMonth.subtract(1, "month") : prevMonth.add(1, "month")
-    );
-  };
-
   if (mostrarDespesasFixas) {
     return <DespesaFixa onVoltar={() => setMostrarDespesasFixas(false)} />;
   }
@@ -188,34 +177,7 @@ export default function DocumentoFinanceiro() {
     <>
       <Pagina<DocumentoFinanceiroType>
         pageTitle={tipoDocumento ?? ""}
-        toolbar={
-          <div className="month-nav">
-            <Button
-              className="month-nav-btn"
-              icon={<LeftOutlined />}
-              onClick={() => handleMonthChange("prev")}
-              aria-label="Mês anterior"
-            />
-            <DatePicker
-              className="month-picker"
-              picker="month"
-              value={selectedMonth}
-              onChange={handleDateChange}
-              format={(date) => {
-                const monthName = date.format("MMMM/YYYY");
-                return monthName.charAt(0).toUpperCase() + monthName.slice(1).toLowerCase();
-              }}
-              allowClear={false}
-              suffixIcon={<CalendarOutlined />}
-            />
-            <Button
-              className="month-nav-btn"
-              icon={<RightOutlined />}
-              onClick={() => handleMonthChange("next")}
-              aria-label="Próximo mês"
-            />
-          </div>
-        }
+        toolbar={<MonthNav value={selectedMonth} onChange={setSelectedMonth} />}
         pageIcon={
           tipoDocumento == "Receita" ? (
             <DollarCircleOutlined />

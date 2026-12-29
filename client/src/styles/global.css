@@ -285,6 +285,10 @@ html[data-theme="dark"] .ant-layout-sider .ant-btn:hover {
   margin-bottom: 0;
 }
 
+.page-filters .month-nav {
+  flex-shrink: 0;
+}
+
 .page-header-extra .page-filters {
   width: 100%;
 }
@@ -861,10 +865,19 @@ html[data-theme="dark"] .ant-layout-sider .ant-btn:hover {
   }
 
   .page-filter-control,
-  .page-filters .ant-picker,
   .page-filters .ant-select {
     width: 100% !important;
     min-width: 0 !important;
+  }
+
+  .page-filters .month-nav {
+    width: 100%;
+  }
+
+  .page-filters .month-nav .month-picker {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
   }
 
   .page-filter-actions {
