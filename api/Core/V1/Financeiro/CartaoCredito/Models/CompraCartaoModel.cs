@@ -12,5 +12,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Models
         public int QuantidadeParcelas { get; set; } = 1;
         public int UsuarioId { get; set; }
         public bool Parcelado { get; set; }
+        public int? IdCobrancaRecorrente { get; set; }
+        public DateTime? Competencia { get; set; }
     }
 }

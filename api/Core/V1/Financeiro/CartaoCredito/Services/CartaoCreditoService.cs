@@ -10,15 +10,18 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
         private readonly ICartaoCreditoRepository _cartaoCreditoRepository;
         private readonly IFaturaCartaoRepository _faturaCartaoRepository;
         private readonly IContaRepository _contaRepository;
+        private readonly ICobrancaRecorrenteCartaoRepository _cobrancaRecorrenteRepository;
 
         public CartaoCreditoService(
             ICartaoCreditoRepository cartaoCreditoRepository,
             IFaturaCartaoRepository faturaCartaoRepository,
-            IContaRepository contaRepository)
+            IContaRepository contaRepository,
+            ICobrancaRecorrenteCartaoRepository cobrancaRecorrenteRepository)
         {
             _cartaoCreditoRepository = cartaoCreditoRepository;
             _faturaCartaoRepository = faturaCartaoRepository;
             _contaRepository = contaRepository;
+            _cobrancaRecorrenteRepository = cobrancaRecorrenteRepository;
         }
 
         public async Task<int> AddAsync(CartaoCreditoModel cartao)
@@ -46,6 +49,9 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
 
             if (await _cartaoCreditoRepository.PossuiComprasAsync(id, usuarioId))
                 throw new InvalidOperationException("Não é possível excluir um cartão que possui compras.");
+
+            if (await _cobrancaRecorrenteRepository.PossuiPorCartaoAsync(id, usuarioId))
+                throw new InvalidOperationException("Não é possível excluir um cartão que possui cobranças recorrentes.");
 
             if (await _cartaoCreditoRepository.PossuiFaturasPagasAsync(id, usuarioId))
                 throw new InvalidOperationException("Não é possível excluir um cartão que possui faturas pagas.");

@@ -11,15 +11,18 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
         private readonly IFaturaCartaoRepository _faturaCartaoRepository;
         private readonly ICartaoCreditoRepository _cartaoCreditoRepository;
         private readonly IContaRepository _contaRepository;
+        private readonly ICobrancaRecorrenteCartaoService _cobrancaRecorrenteService;
 
         public FaturaCartaoService(
             IFaturaCartaoRepository faturaCartaoRepository,
             ICartaoCreditoRepository cartaoCreditoRepository,
-            IContaRepository contaRepository)
+            IContaRepository contaRepository,
+            ICobrancaRecorrenteCartaoService cobrancaRecorrenteService)
         {
             _faturaCartaoRepository = faturaCartaoRepository;
             _cartaoCreditoRepository = cartaoCreditoRepository;
             _contaRepository = contaRepository;
+            _cobrancaRecorrenteService = cobrancaRecorrenteService;
         }
 
         public async Task<FaturaCartaoModel> GetAsync(int idCartao, int usuarioId, DateTime competencia)
@@ -34,6 +37,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
                 competenciaNormalizada,
                 datas.DataFechamento,
                 datas.DataVencimento);
+
+            await _cobrancaRecorrenteService.GerarParaFaturaAsync(idCartao, usuarioId, competenciaNormalizada);
 
             fatura.Itens = await _faturaCartaoRepository.GetItensAsync(fatura.Id, usuarioId);
             fatura.ValorTotal = await _faturaCartaoRepository.GetValorTotalAsync(fatura.Id, usuarioId);
@@ -92,6 +97,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
                     competenciaNormalizada,
                     datas.DataFechamento,
                     datas.DataVencimento);
+
+                await _cobrancaRecorrenteService.GerarParaFaturaAsync(cartao.Id, usuarioId, competenciaNormalizada);
             }
 
             var faturas = (await _faturaCartaoRepository.GetResumoPorCompetenciaAsync(usuarioId, competenciaNormalizada)).ToList();

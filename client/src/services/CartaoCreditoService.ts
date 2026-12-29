@@ -1,6 +1,8 @@
 import Api from "./Api";
 import {
   CartaoCreditoType,
+  CobrancaRecorrenteCartaoType,
+  CobrancaRecorrenteReajusteType,
   CompraCartaoType,
   FaturaCartaoDashboardType,
   FaturaCartaoType,
@@ -113,5 +115,62 @@ export const ReabrirFatura = async (id: number): Promise<void> => {
     await Api.post(`/FaturaCartao/reabrir/${id}`);
   } catch (error) {
     throw new Error(obterMensagemErro(error, "Erro ao reabrir fatura."));
+  }
+};
+
+export const GetCobrancasRecorrentes = async (idCartao: number): Promise<CobrancaRecorrenteCartaoType[]> => {
+  try {
+    const response = await Api.get(`/CobrancaRecorrenteCartao/getByCartao/${idCartao}`);
+    return response.data;
+  } catch (error) {
+    throw new Error(obterMensagemErro(error, "Erro ao recuperar cobranças recorrentes."));
+  }
+};
+
+export const CreateCobrancaRecorrente = async (cobranca: CobrancaRecorrenteCartaoType): Promise<void> => {
+  try {
+    await Api.post("/CobrancaRecorrenteCartao/create", cobranca);
+  } catch (error) {
+    throw new Error(obterMensagemErro(error, "Erro ao criar cobrança recorrente."));
+  }
+};
+
+export const UpdateCobrancaRecorrente = async (cobranca: CobrancaRecorrenteCartaoType): Promise<void> => {
+  try {
+    await Api.put(`/CobrancaRecorrenteCartao/update/${cobranca.id}`, cobranca);
+  } catch (error) {
+    throw new Error(obterMensagemErro(error, "Erro ao atualizar cobrança recorrente."));
+  }
+};
+
+export const DeleteCobrancaRecorrente = async (id: number): Promise<void> => {
+  try {
+    await Api.delete(`/CobrancaRecorrenteCartao/delete/${id}`);
+  } catch (error) {
+    throw new Error(obterMensagemErro(error, "Erro ao deletar cobrança recorrente."));
+  }
+};
+
+export const ReajustarCobrancaRecorrente = async (id: number, reajuste: CobrancaRecorrenteReajusteType): Promise<void> => {
+  try {
+    await Api.post(`/CobrancaRecorrenteCartao/reajustar/${id}`, reajuste);
+  } catch (error) {
+    throw new Error(obterMensagemErro(error, "Erro ao reajustar cobrança recorrente."));
+  }
+};
+
+export const DesativarCobrancaRecorrente = async (id: number, removerMesVigente: boolean): Promise<void> => {
+  try {
+    await Api.post(`/CobrancaRecorrenteCartao/desativar/${id}`, { removerMesVigente });
+  } catch (error) {
+    throw new Error(obterMensagemErro(error, "Erro ao desativar cobrança recorrente."));
+  }
+};
+
+export const ReativarCobrancaRecorrente = async (id: number): Promise<void> => {
+  try {
+    await Api.post(`/CobrancaRecorrenteCartao/reativar/${id}`);
+  } catch (error) {
+    throw new Error(obterMensagemErro(error, "Erro ao reativar cobrança recorrente."));
   }
 };

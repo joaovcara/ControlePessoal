@@ -6,6 +6,7 @@ import {
   DeleteFilled,
   EditFilled,
   PlusOutlined,
+  RetweetOutlined,
   UndoOutlined,
 } from "@ant-design/icons";
 import dayjs from "dayjs";
@@ -20,6 +21,7 @@ import ModalConfirm from "../../components/Modal/ModalConfirm";
 import CartaoForm from "./CartaoForm";
 import CompraForm from "./CompraForm";
 import FaturaPagarForm from "./FaturaPagarForm";
+import CobrancaRecorrenteLista from "./CobrancaRecorrenteLista";
 
 import { colors, metricCardStyle, pageShellStyle } from "../../styles/theme";
 import PageHeader from "../../Layout/PageHeader/PageHeader";
@@ -46,6 +48,7 @@ export default function CartaoCredito() {
   const [isModalCartaoOpen, setIsModalCartaoOpen] = useState(false);
   const [isModalCompraOpen, setIsModalCompraOpen] = useState(false);
   const [isModalPagamentoOpen, setIsModalPagamentoOpen] = useState(false);
+  const [isModalRecorrentesOpen, setIsModalRecorrentesOpen] = useState(false);
   const [editingCartao, setEditingCartao] = useState<CartaoCreditoType | undefined>(undefined);
   const [editingCompra, setEditingCompra] = useState<CompraCartaoType | undefined>(undefined);
   const [cartaoToDelete, setCartaoToDelete] = useState<CartaoCreditoType | undefined>(undefined);
@@ -116,7 +119,11 @@ export default function CartaoCredito() {
       title: "Parcela",
       dataIndex: "numeroParcela",
       render: (_: unknown, record: FaturaCartaoItemType) =>
-        record.totalParcelas > 1 ? `${record.numeroParcela}/${record.totalParcelas}` : "À vista",
+        record.idCobrancaRecorrente
+          ? "Recorrente"
+          : record.totalParcelas > 1
+            ? `${record.numeroParcela}/${record.totalParcelas}`
+            : "À vista",
     },
     {
       title: "Valor",
@@ -131,12 +138,14 @@ export default function CartaoCredito() {
         if (fatura?.status === "Paga") return null;
         return (
           <Space>
-            <Button
-              type="text"
-              icon={<EditFilled style={{ fontSize: "18px", color: "gray" }} />}
-              onClick={() => handleEditCompra(record)}
-              aria-label="Editar"
-            />
+            {!record.idCobrancaRecorrente && (
+              <Button
+                type="text"
+                icon={<EditFilled style={{ fontSize: "18px", color: "gray" }} />}
+                onClick={() => handleEditCompra(record)}
+                aria-label="Editar"
+              />
+            )}
             <Button
               type="text"
               icon={<DeleteFilled style={{ fontSize: "18px", color: "gray" }} />}
@@ -206,6 +215,13 @@ export default function CartaoCredito() {
               </Button>
             </>
           )}
+          <Button
+            icon={<RetweetOutlined />}
+            disabled={!idCartao}
+            onClick={() => setIsModalRecorrentesOpen(true)}
+          >
+            Cobranças recorrentes
+          </Button>
           <Button
             type="primary"
             icon={<PlusOutlined />}
@@ -338,6 +354,20 @@ export default function CartaoCredito() {
         width={480}
       />
       <ModalLayout
+        open={isModalRecorrentesOpen}
+        onClose={() => {
+          setIsModalRecorrentesOpen(false);
+          recarregar();
+        }}
+        titulo="Cobranças recorrentes"
+        formulario={
+          idCartao ? (
+            <CobrancaRecorrenteLista idCartao={idCartao} cartaoAtivo={cartaoSelecionado?.ativo !== false} />
+          ) : null
+        }
+        width={920}
+      />
+      <ModalLayout
         open={isModalPagamentoOpen}
         onClose={() => {
           setIsModalPagamentoOpen(false);
@@ -371,7 +401,7 @@ export default function CartaoCredito() {
         text={`Deseja realmente excluir o cartão ${cartaoToDelete?.descricao ?? ""}?`}
       />
       <ModalConfirm
-        title="Excluir compra"
+        title={compraToDelete?.idCobrancaRecorrente ? "Excluir lançamento recorrente" : "Excluir compra"}
         visible={!!compraToDelete}
         onConfirm={async () => {
           if (compraToDelete) {
@@ -381,7 +411,11 @@ export default function CartaoCredito() {
           }
         }}
         onCancel={() => setCompraToDelete(undefined)}
-        text={`Deseja realmente excluir a compra ${compraToDelete?.descricao ?? ""}? Todas as parcelas serão removidas.`}
+        text={
+          compraToDelete?.idCobrancaRecorrente
+            ? `Deseja realmente excluir o lançamento ${compraToDelete.descricao ?? ""}? Este mês não será gerado novamente.`
+            : `Deseja realmente excluir a compra ${compraToDelete?.descricao ?? ""}? Todas as parcelas serão removidas.`
+        }
       />
       <ModalConfirm
         title="Reabrir fatura"

@@ -62,6 +62,27 @@ namespace Core.V1.Financeiro.CartaoCredito
             return NormalizarCompetencia(competenciaPrimeiraParcela).AddMonths(numeroParcela - 1);
         }
 
+        public static DateTime? EncontrarMesCobrancaDaFatura(
+            DateTime competenciaFatura,
+            int diaCobranca,
+            int diaFechamento,
+            int diaVencimento)
+        {
+            var competencia = NormalizarCompetencia(competenciaFatura);
+
+            for (var deslocamento = -1; deslocamento <= 1; deslocamento++)
+            {
+                var mesCobranca = competencia.AddMonths(deslocamento);
+                var dataCobranca = CalcularDataNoMes(mesCobranca.Year, mesCobranca.Month, diaCobranca);
+                var ciclo = CalcularCicloDaCompra(dataCobranca, diaFechamento, diaVencimento);
+
+                if (ciclo.Competencia == competencia)
+                    return mesCobranca;
+            }
+
+            return null;
+        }
+
         private static DateTime CalcularVencimento(DateTime dataFechamento, int diaFechamento, int diaVencimento)
         {
             if (diaVencimento > diaFechamento)

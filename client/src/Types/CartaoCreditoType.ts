@@ -40,6 +40,7 @@ export interface FaturaCartaoItemType {
   valor: number;
   valorTotalCompra: number;
   quantidadeParcelas: number;
+  idCobrancaRecorrente?: number | null;
 }
 
 export interface FaturaCartaoType {
@@ -83,4 +84,23 @@ export interface FaturaCartaoDashboardType {
   totalFaturas: number;
   faturas: FaturaCartaoResumoType[];
   faturasAbertas: FaturaCartaoResumoType[];
+}
+
+export interface CobrancaRecorrenteCartaoType {
+  id?: number;
+  idCartao: number;
+  descricao: string;
+  idCategoria: number;
+  descricaoCategoria?: string;
+  valor: number | string;
+  diaCobranca: number;
+  dataInicio: string;
+  dataFim?: string | null;
+  ativo?: boolean;
+  competenciaValor?: string | null;
+}
+
+export interface CobrancaRecorrenteReajusteType {
+  valor: number;
+  competencia: string;
 }

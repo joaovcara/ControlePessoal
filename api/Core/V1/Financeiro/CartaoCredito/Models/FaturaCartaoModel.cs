@@ -37,6 +37,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Models
         public decimal Valor { get; set; }
         public decimal ValorTotalCompra { get; set; }
         public int QuantidadeParcelas { get; set; }
+        public int? IdCobrancaRecorrente { get; set; }
     }
 
     public class FaturaPagamentoRequest

@@ -68,6 +68,8 @@ namespace Core.IoC
             services.AddScoped<IFaturaCartaoService, FaturaCartaoService>();
             services.AddScoped<ICompraCartaoRepository, CompraCartaoRepository>();
             services.AddScoped<ICompraCartaoService, CompraCartaoService>();
+            services.AddScoped<ICobrancaRecorrenteCartaoRepository, CobrancaRecorrenteCartaoRepository>();
+            services.AddScoped<ICobrancaRecorrenteCartaoService, CobrancaRecorrenteCartaoService>();
 
             services.AddScoped<ICategoriaRepository, CategoriaRepository>();
             services.AddScoped<ICategoriaService, CategoriaService>();

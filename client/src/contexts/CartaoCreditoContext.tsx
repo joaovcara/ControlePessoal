@@ -2,6 +2,8 @@ import { createContext, useContext, ReactNode } from "react";
 import { notification } from "antd";
 import {
   CartaoCreditoType,
+  CobrancaRecorrenteCartaoType,
+  CobrancaRecorrenteReajusteType,
   CompraCartaoType,
   FaturaCartaoDashboardType,
   FaturaCartaoType,
@@ -9,16 +11,23 @@ import {
 } from "../Types/CartaoCreditoType";
 import {
   CreateCartao,
+  CreateCobrancaRecorrente,
   CreateCompra,
   DeleteCartao,
+  DeleteCobrancaRecorrente,
   DeleteCompra,
+  DesativarCobrancaRecorrente,
   GetCartoes,
+  GetCobrancasRecorrentes,
   GetCompraById,
   GetFatura,
   GetFaturaDashboard,
   PagarFatura,
   ReabrirFatura,
+  ReajustarCobrancaRecorrente,
+  ReativarCobrancaRecorrente,
   UpdateCartao,
+  UpdateCobrancaRecorrente,
   UpdateCompra,
 } from "../services/CartaoCreditoService";
 
@@ -35,6 +44,13 @@ interface CartaoCreditoContextProps {
   getDashboard: (competencia: string) => Promise<FaturaCartaoDashboardType>;
   pagarFatura: (id: number, pagamento: FaturaPagamentoType) => Promise<boolean>;
   reabrirFatura: (id: number) => Promise<boolean>;
+  getCobrancasRecorrentes: (idCartao: number) => Promise<CobrancaRecorrenteCartaoType[]>;
+  createCobrancaRecorrente: (cobranca: CobrancaRecorrenteCartaoType) => Promise<boolean>;
+  updateCobrancaRecorrente: (cobranca: CobrancaRecorrenteCartaoType) => Promise<boolean>;
+  deleteCobrancaRecorrente: (id: number) => Promise<boolean>;
+  reajustarCobrancaRecorrente: (id: number, reajuste: CobrancaRecorrenteReajusteType) => Promise<boolean>;
+  desativarCobrancaRecorrente: (id: number, removerMesVigente: boolean) => Promise<boolean>;
+  reativarCobrancaRecorrente: (id: number) => Promise<boolean>;
 }
 
 const CartaoCreditoContext = createContext<CartaoCreditoContextProps | undefined>(undefined);
@@ -206,6 +222,102 @@ export const CartaoCreditoProvider = ({ children }: { children: ReactNode }) => 
     }
   };
 
+  const getCobrancasRecorrentes = async (idCartao: number): Promise<CobrancaRecorrenteCartaoType[]> => {
+    try {
+      return await GetCobrancasRecorrentes(idCartao);
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao recuperar cobranças recorrentes!",
+      });
+      return [];
+    }
+  };
+
+  const createCobrancaRecorrente = async (cobranca: CobrancaRecorrenteCartaoType): Promise<boolean> => {
+    try {
+      await CreateCobrancaRecorrente(cobranca);
+      notification.success({ message: "Sucesso", description: "Cobrança recorrente cadastrada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao criar cobrança recorrente!",
+      });
+      return false;
+    }
+  };
+
+  const updateCobrancaRecorrente = async (cobranca: CobrancaRecorrenteCartaoType): Promise<boolean> => {
+    try {
+      await UpdateCobrancaRecorrente(cobranca);
+      notification.success({ message: "Sucesso", description: "Cobrança recorrente atualizada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao atualizar cobrança recorrente!",
+      });
+      return false;
+    }
+  };
+
+  const deleteCobrancaRecorrente = async (id: number): Promise<boolean> => {
+    try {
+      await DeleteCobrancaRecorrente(id);
+      notification.success({ message: "Sucesso", description: "Cobrança recorrente deletada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao deletar cobrança recorrente!",
+      });
+      return false;
+    }
+  };
+
+  const reajustarCobrancaRecorrente = async (id: number, reajuste: CobrancaRecorrenteReajusteType): Promise<boolean> => {
+    try {
+      await ReajustarCobrancaRecorrente(id, reajuste);
+      notification.success({ message: "Sucesso", description: "Cobrança recorrente reajustada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao reajustar cobrança recorrente!",
+      });
+      return false;
+    }
+  };
+
+  const desativarCobrancaRecorrente = async (id: number, removerMesVigente: boolean): Promise<boolean> => {
+    try {
+      await DesativarCobrancaRecorrente(id, removerMesVigente);
+      notification.success({ message: "Sucesso", description: "Cobrança recorrente desativada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao desativar cobrança recorrente!",
+      });
+      return false;
+    }
+  };
+
+  const reativarCobrancaRecorrente = async (id: number): Promise<boolean> => {
+    try {
+      await ReativarCobrancaRecorrente(id);
+      notification.success({ message: "Sucesso", description: "Cobrança recorrente reativada com sucesso" });
+      return true;
+    } catch (error) {
+      notification.error({
+        message: "Erro",
+        description: error instanceof Error ? error.message : "Erro ao reativar cobrança recorrente!",
+      });
+      return false;
+    }
+  };
+
   return (
     <CartaoCreditoContext.Provider
       value={{
@@ -221,6 +333,13 @@ export const CartaoCreditoProvider = ({ children }: { children: ReactNode }) => 
         getDashboard,
         pagarFatura,
         reabrirFatura,
+        getCobrancasRecorrentes,
+        createCobrancaRecorrente,
+        updateCobrancaRecorrente,
+        deleteCobrancaRecorrente,
+        reajustarCobrancaRecorrente,
+        desativarCobrancaRecorrente,
+        reativarCobrancaRecorrente,
       }}
     >
       {children}

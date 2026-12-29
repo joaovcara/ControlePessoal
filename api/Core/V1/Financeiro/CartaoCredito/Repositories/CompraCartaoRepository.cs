@@ -27,9 +27,9 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
             {
                 var idCompra = await db.ExecuteScalarAsync<int>(
                     @"INSERT INTO compracartao
-                        (IdCartao, Descricao, IdCategoria, DataCompra, ValorTotal, QuantidadeParcelas, UsuarioId)
+                        (IdCartao, Descricao, IdCategoria, DataCompra, ValorTotal, QuantidadeParcelas, UsuarioId, IdCobrancaRecorrente, Competencia)
                       VALUES
-                        (@IdCartao, @Descricao, @IdCategoria, @DataCompra, @ValorTotal, @QuantidadeParcelas, @UsuarioId)
+                        (@IdCartao, @Descricao, @IdCategoria, @DataCompra, @ValorTotal, @QuantidadeParcelas, @UsuarioId, @IdCobrancaRecorrente, @Competencia)
                       RETURNING Id",
                     compra,
                     transaction);
@@ -141,7 +141,9 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                                compracartao.DataCompra,
                                compracartao.ValorTotal,
                                compracartao.QuantidadeParcelas,
-                               compracartao.UsuarioId
+                               compracartao.UsuarioId,
+                               compracartao.IdCobrancaRecorrente,
+                               compracartao.Competencia
                           FROM compracartao
                           LEFT JOIN categoria ON categoria.Id = compracartao.IdCategoria
                          WHERE compracartao.Id = @Id
@@ -165,7 +167,9 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                                compracartao.DataCompra,
                                compracartao.ValorTotal,
                                compracartao.QuantidadeParcelas,
-                               compracartao.UsuarioId
+                               compracartao.UsuarioId,
+                               compracartao.IdCobrancaRecorrente,
+                               compracartao.Competencia
                           FROM compracartao
                           LEFT JOIN categoria ON categoria.Id = compracartao.IdCategoria
                          WHERE compracartao.IdCartao = @IdCartao

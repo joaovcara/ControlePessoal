@@ -11,17 +11,20 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
         private readonly ICartaoCreditoRepository _cartaoCreditoRepository;
         private readonly IFaturaCartaoRepository _faturaCartaoRepository;
         private readonly ICategoriaRepository _categoriaRepository;
+        private readonly ICobrancaRecorrenteCartaoRepository _cobrancaRecorrenteRepository;
 
         public CompraCartaoService(
             ICompraCartaoRepository compraCartaoRepository,
             ICartaoCreditoRepository cartaoCreditoRepository,
             IFaturaCartaoRepository faturaCartaoRepository,
-            ICategoriaRepository categoriaRepository)
+            ICategoriaRepository categoriaRepository,
+            ICobrancaRecorrenteCartaoRepository cobrancaRecorrenteRepository)
         {
             _compraCartaoRepository = compraCartaoRepository;
             _cartaoCreditoRepository = cartaoCreditoRepository;
             _faturaCartaoRepository = faturaCartaoRepository;
             _categoriaRepository = categoriaRepository;
+            _cobrancaRecorrenteRepository = cobrancaRecorrenteRepository;
         }
 
         public async Task<int> AddAsync(CompraCartaoModel compra)
@@ -38,6 +41,9 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
             var existente = await _compraCartaoRepository.GetByIdAsync(id, compra.UsuarioId);
             compra.IdCartao = existente.IdCartao;
 
+            if (existente.IdCobrancaRecorrente.HasValue)
+                throw new InvalidOperationException("Não é possível alterar um lançamento de cobrança recorrente. Use o cadastro da recorrência.");
+
             if (await _compraCartaoRepository.PossuiParcelaEmFaturaPagaAsync(id, compra.UsuarioId))
                 throw new InvalidOperationException("Não é possível alterar uma compra com parcela em fatura paga.");
 
@@ -51,10 +57,18 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
 
         public async Task DeleteAsync(int id, int usuarioId)
         {
-            await _compraCartaoRepository.GetByIdAsync(id, usuarioId);
+            var compra = await _compraCartaoRepository.GetByIdAsync(id, usuarioId);
 
             if (await _compraCartaoRepository.PossuiParcelaEmFaturaPagaAsync(id, usuarioId))
                 throw new InvalidOperationException("Não é possível excluir uma compra com parcela em fatura paga.");
+
+            if (compra.IdCobrancaRecorrente.HasValue && compra.Competencia.HasValue)
+            {
+                await _cobrancaRecorrenteRepository.RegistrarCompetenciaPuladaAsync(
+                    compra.IdCobrancaRecorrente.Value,
+                    compra.Competencia.Value,
+                    usuarioId);
+            }
 
             await _compraCartaoRepository.DeleteAsync(id, usuarioId);
         }

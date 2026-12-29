@@ -131,7 +131,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                                parcelacartao.TotalParcelas,
                                parcelacartao.Valor,
                                compracartao.ValorTotal AS ValorTotalCompra,
-                               compracartao.QuantidadeParcelas
+                               compracartao.QuantidadeParcelas,
+                               compracartao.IdCobrancaRecorrente
                           FROM parcelacartao
                           INNER JOIN compracartao ON compracartao.Id = parcelacartao.IdCompra
                           LEFT JOIN categoria ON categoria.Id = compracartao.IdCategoria
