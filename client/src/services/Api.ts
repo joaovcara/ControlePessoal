@@ -1,6 +1,7 @@
 import axios from "axios";
 import { notification } from "antd";
 import { endSession } from "./authSession";
+import { getStoredToken } from "./authStorage";
 import { isTokenExpired } from "../utils/Jwt";
 
 const apiUrl = import.meta.env.VITE_API_URL;
@@ -32,7 +33,7 @@ Api.interceptors.request.use(
       return config;
     }
 
-    const token = localStorage.getItem("token");
+    const token = getStoredToken();
 
     if (token) {
       if (isTokenExpired(token)) {
