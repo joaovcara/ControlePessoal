@@ -1,3 +1,5 @@
+import { clearStoredSession } from "./authStorage";
+
 export const AUTH_SESSION_ENDED_EVENT = "controlepessoal:session-ended";
 
 export type SessionEndReason = "logout" | "expired" | "unauthorized";
@@ -5,8 +7,7 @@ export type SessionEndReason = "logout" | "expired" | "unauthorized";
 let sessionEnding = false;
 
 export const clearSessionStorage = () => {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
+  clearStoredSession();
 };
 
 export const endSession = (reason: SessionEndReason = "logout") => {
