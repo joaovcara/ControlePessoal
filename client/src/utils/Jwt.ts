@@ -1,3 +1,5 @@
+import { getStoredToken } from "../services/authStorage";
+
 export function parseJwt(token: string) {
   const base64Url = token.split('.')[1];
   const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
@@ -19,7 +21,7 @@ export function isTokenExpired(token: string) {
 }
 
 export function hasValidSession() {
-  const token = localStorage.getItem("token");
+  const token = getStoredToken();
   return !!token && !isTokenExpired(token);
 }
 
@@ -37,7 +39,7 @@ export function getTokenExpirationMs(token: string) {
 }
 
 export function getTokenRemainingMs(token?: string | null) {
-  const currentToken = token ?? localStorage.getItem("token");
+  const currentToken = token ?? getStoredToken();
 
   if (!currentToken) {
     return 0;

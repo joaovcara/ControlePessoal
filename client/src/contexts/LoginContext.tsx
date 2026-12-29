@@ -2,6 +2,7 @@ import { createContext, useContext, useState, ReactNode, useEffect, useCallback,
 import { useNavigate } from "react-router";
 import { CheckApi, Login, RefreshSession } from "../services/LoginService";
 import { AUTH_SESSION_ENDED_EVENT, clearSessionStorage, endSession } from "../services/authSession";
+import { getStoredToken, getStoredUser, setStoredSession, setStoredUser } from "../services/authStorage";
 import { getTokenRemainingMs, hasValidSession, isTokenExpired } from "../utils/Jwt";
 import { notification } from "antd";
 
@@ -22,7 +23,7 @@ interface LoginContextProps {
 const LoginContext = createContext<LoginContextProps | undefined>(undefined);
 
 const getInitialAuthState = () => {
-  const token = localStorage.getItem("token");
+  const token = getStoredToken();
 
   if (token && isTokenExpired(token)) {
     clearSessionStorage();
@@ -35,7 +36,7 @@ const getInitialAuthState = () => {
 export const LoginProvider = ({ children }: { children: ReactNode }) => {
   const [isLoginAutenticated, setIsLoginAutenticated] = useState<boolean>(getInitialAuthState);
   const [user, setUser] = useState<string | null>(
-    hasValidSession() ? localStorage.getItem("user") : null
+    hasValidSession() ? getStoredUser() : null
   );
   const [sessionWarningOpen, setSessionWarningOpen] = useState(false);
   const [sessionRemainingSeconds, setSessionRemainingSeconds] = useState(0);
@@ -74,7 +75,7 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
     sessionExpiredHandled.current = false;
 
     const checkSession = () => {
-      const token = localStorage.getItem("token");
+      const token = getStoredToken();
       const remainingMs = getTokenRemainingMs(token);
 
       if (!token || isTokenExpired(token) || remainingMs <= 0) {
@@ -123,8 +124,7 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       const { token, nomeUsuario } = await Login(user, password);
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", nomeUsuario);
+      setStoredSession(token, nomeUsuario);
       setIsLoginAutenticated(true);
       setUser(nomeUsuario);
       setSessionWarningOpen(false);
@@ -143,7 +143,7 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateUserName = (nome: string) => {
-    localStorage.setItem("user", nome);
+    setStoredUser(nome);
     setUser(nome);
   };
 
@@ -152,10 +152,9 @@ export const LoginProvider = ({ children }: { children: ReactNode }) => {
 
     try {
       const { token, nomeUsuario } = await RefreshSession();
-      localStorage.setItem("token", token);
+      setStoredSession(token, nomeUsuario);
 
       if (nomeUsuario) {
-        localStorage.setItem("user", nomeUsuario);
         setUser(nomeUsuario);
       }
 
