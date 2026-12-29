@@ -227,7 +227,7 @@ const Dashboard: React.FC = () => {
           <Link to="/cartoes" style={{ display: "block", height: "100%" }}>
             <Card className="metric-card" style={metricCardStyle(colors.primary)}>
               <Title level={5} className="metric-label">
-                <CreditCardOutlined /> Faturas do mês
+                <CreditCardOutlined /> Faturas de cartão
               </Title>
               <Title level={3} className="metric-value">
                 R$ {faturasDashboard.totalFaturas.toFixed(2).replace(".", ",")}
@@ -303,7 +303,7 @@ const Dashboard: React.FC = () => {
             styles={{ body: { padding: "12px 16px" } }}
           >
             <div className="surface-card-head" style={{ marginBottom: faturasDashboard.faturasAbertas.length > 0 ? 4 : 0 }}>
-              <Title style={{ color: colorBase, margin: 0 }} level={5}><CreditCardOutlined /> Faturas em aberto</Title>
+              <Title style={{ color: colorBase, margin: 0 }} level={5}><CreditCardOutlined /> Faturas de cartão em aberto</Title>
               <Text strong style={{ color: colorBase, whiteSpace: "nowrap" }}>
                 R$ {faturasDashboard.faturasAbertas.reduce((acc, fatura) => acc + fatura.valorTotal, 0).toFixed(2).replace(".", ",")}
               </Text>
@@ -335,7 +335,7 @@ const Dashboard: React.FC = () => {
                 )}
               />
             ) : (
-              <Text type="secondary">Nenhuma fatura em aberto neste mês</Text>
+              <Text type="secondary">Nenhuma fatura de cartão em aberto neste mês</Text>
             )}
           </Card>
         </Col>
