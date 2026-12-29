@@ -22,5 +22,6 @@ namespace Core.V1.Financeiro.CartaoCredito.Interfaces.Repositories
         Task<IEnumerable<CobrancaRecorrenteLancamentoModel>> GetLancamentosNaoPagosAPartirAsync(int idCobranca, DateTime competencia, int usuarioId);
         Task AtualizarLancamentoAsync(int idCompra, int usuarioId, string descricao, int idCategoria, DateTime dataCompra, decimal valor, int idFatura);
         Task ExcluirLancamentosNaoPagosAPartirAsync(int idCobranca, DateTime competencia, int usuarioId);
+        Task ExcluirLancamentosAntecipadosAsync(int idCartao, int usuarioId, DateTime dataReferencia);
     }
 }

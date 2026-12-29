@@ -302,6 +302,53 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
             }
         }
 
+        public async Task ExcluirLancamentosAntecipadosAsync(int idCartao, int usuarioId, DateTime dataReferencia)
+        {
+            using var db = new NpgsqlConnection(_connectionString);
+            await db.OpenAsync();
+            using var transaction = await db.BeginTransactionAsync();
+
+            try
+            {
+                var ids = (await db.QueryAsync<int>(
+                    @"SELECT compracartao.Id
+                        FROM compracartao
+                        INNER JOIN parcelacartao ON parcelacartao.IdCompra = compracartao.Id
+                        INNER JOIN faturacartao ON faturacartao.Id = parcelacartao.IdFatura
+                       WHERE compracartao.IdCartao = @IdCartao
+                         AND compracartao.UsuarioId = @UsuarioId
+                         AND compracartao.IdCobrancaRecorrente IS NOT NULL
+                         AND compracartao.DataCompra > @DataReferencia
+                         AND faturacartao.DataPagamento IS NULL",
+                    new { IdCartao = idCartao, UsuarioId = usuarioId, DataReferencia = dataReferencia.Date },
+                    transaction)).ToList();
+
+                if (ids.Count > 0)
+                {
+                    await db.ExecuteAsync(
+                        @"DELETE FROM parcelacartao
+                           WHERE IdCompra = ANY(@Ids)
+                             AND UsuarioId = @UsuarioId",
+                        new { Ids = ids.ToArray(), UsuarioId = usuarioId },
+                        transaction);
+
+                    await db.ExecuteAsync(
+                        @"DELETE FROM compracartao
+                           WHERE Id = ANY(@Ids)
+                             AND UsuarioId = @UsuarioId",
+                        new { Ids = ids.ToArray(), UsuarioId = usuarioId },
+                        transaction);
+                }
+
+                await transaction.CommitAsync();
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+                throw;
+            }
+        }
+
         private const string SqlSelect = @"SELECT cobrancarecorrentecartao.Id,
                                                  cobrancarecorrentecartao.IdCartao,
                                                  cobrancarecorrentecartao.Descricao,

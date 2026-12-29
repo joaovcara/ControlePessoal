@@ -141,6 +141,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
             if (!cartao.Ativo)
                 return;
 
+            await _cobrancaRepository.ExcluirLancamentosAntecipadosAsync(idCartao, usuarioId, DateTime.Today);
+
             var competencia = CartaoCiclo.NormalizarCompetencia(competenciaFatura);
             var faturaExistente = await _faturaCartaoRepository.GetByCartaoCompetenciaAsync(idCartao, usuarioId, competencia);
             if (faturaExistente?.DataPagamento != null)
@@ -188,6 +190,9 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
                 return;
 
             var dataCompra = CartaoCiclo.CalcularDataNoMes(mesCobranca.Year, mesCobranca.Month, cobranca.DiaCobranca);
+            if (dataCompra.Date > DateTime.Today)
+                return;
+
             var ciclo = CartaoCiclo.CalcularCicloDaCompra(dataCompra, cartao.DiaFechamento, cartao.DiaVencimento);
             var fatura = await _faturaCartaoRepository.GarantirFaturaAsync(
                 cartao.Id,
