@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { FormProps } from "antd";
-import { Button, DatePicker, Form, Input, InputNumber, Select, Space, Tooltip, Typography } from "antd";
+import { Button, DatePicker, Form, Input, InputNumber, Space, Tooltip, Typography } from "antd";
 import { CalendarOutlined, ClearOutlined } from "@ant-design/icons";
 import { NumericFormat } from "react-number-format";
 import dayjs from "dayjs";
@@ -8,6 +8,7 @@ import { CobrancaRecorrenteCartaoType } from "../../Types/CartaoCreditoType";
 import { CategoriaType } from "../../Types/CategoriaType";
 import { useCartaoCredito } from "../../contexts/CartaoCreditoContext";
 import { useCategoria } from "../../contexts/CategoriaContext";
+import CategoriaSelect from "../../components/CategoriaSelect/CategoriaSelect";
 
 const { Text } = Typography;
 
@@ -88,13 +89,7 @@ const CobrancaRecorrenteForm: React.FC<CobrancaRecorrenteFormProps> = ({ idCarta
         name="idCategoria"
         rules={[{ required: true, message: "Selecione a categoria!" }]}
       >
-        <Select placeholder="Selecione uma categoria">
-          {categorias.map((categoria) => (
-            <Select.Option key={categoria.id} value={categoria.id}>
-              {categoria.descricao}
-            </Select.Option>
-          ))}
-        </Select>
+        <CategoriaSelect categorias={categorias} />
       </Form.Item>
 
       <Form.Item<CobrancaRecorrenteCartaoType>

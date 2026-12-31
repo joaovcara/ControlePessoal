@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { FormProps } from "antd";
-import { Button, Col, DatePicker, Form, Input, InputNumber, Row, Select, Space, Switch, Tooltip, Typography } from "antd";
+import { Button, Col, DatePicker, Form, Input, InputNumber, Row, Space, Switch, Tooltip, Typography } from "antd";
 import { CalendarOutlined, ClearOutlined } from "@ant-design/icons";
 import { NumericFormat } from "react-number-format";
 import dayjs from "dayjs";
@@ -8,6 +8,7 @@ import { CompraCartaoType } from "../../Types/CartaoCreditoType";
 import { CategoriaType } from "../../Types/CategoriaType";
 import { useCartaoCredito } from "../../contexts/CartaoCreditoContext";
 import { useCategoria } from "../../contexts/CategoriaContext";
+import CategoriaSelect from "../../components/CategoriaSelect/CategoriaSelect";
 
 const { Text } = Typography;
 
@@ -85,13 +86,7 @@ const CompraForm: React.FC<CompraFormProps> = ({ idCartao, onClose, initialValue
       </Form.Item>
 
       <Form.Item<CompraCartaoType> label="Categoria" name="idCategoria" rules={[{ required: true, message: "Selecione a categoria!" }]}>
-        <Select placeholder="Selecione uma categoria">
-          {categorias.map((categoria) => (
-            <Select.Option key={categoria.id} value={categoria.id}>
-              {categoria.descricao}
-            </Select.Option>
-          ))}
-        </Select>
+        <CategoriaSelect categorias={categorias} />
       </Form.Item>
 
       <Form.Item<CompraCartaoType> label="Valor" name="valorTotal" rules={[{ required: true, message: "Informe o valor!" }]}>

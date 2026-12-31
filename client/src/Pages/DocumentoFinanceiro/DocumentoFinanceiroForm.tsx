@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import type { FormProps } from "antd";
-import { Button, Form, Input, InputNumber, Select, Space, Switch, Tooltip, DatePicker, Row, Col, Typography } from "antd";
+import { Button, Form, Input, InputNumber, Space, Switch, Tooltip, DatePicker, Row, Col, Typography } from "antd";
 import { CalendarOutlined, ClearOutlined } from "@ant-design/icons";
 import { DocumentoFinanceiroType } from "../../Types/DocumentoFinanceiroType";
 import { useDocumentoFinanceiro } from "../../contexts/DocumentoFinanceiroContext";
 import { useCategoria } from "../../contexts/CategoriaContext";
 import { NumericFormat } from "react-number-format";
 import { CategoriaType } from "../../Types/CategoriaType";
+import CategoriaSelect from "../../components/CategoriaSelect/CategoriaSelect";
 import dayjs from "dayjs";
 
 const { Text } = Typography;
@@ -133,13 +134,7 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
       </Form.Item>
 
       <Form.Item<DocumentoFinanceiroType> label="Categoria" name="idCategoria">
-        <Select placeholder="Selecione uma categoria">
-          {categorias.map((categoria) => (
-            <Select.Option key={categoria.id} value={categoria.id}>
-              {categoria.descricao}
-            </Select.Option>
-          ))}
-        </Select>
+        <CategoriaSelect categorias={categorias} />
       </Form.Item>
 
       <Row gutter={16}>

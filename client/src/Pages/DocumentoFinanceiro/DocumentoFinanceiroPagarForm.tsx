@@ -8,6 +8,7 @@ import { useCategoria } from "../../contexts/CategoriaContext";
 import { NumericFormat } from "react-number-format";
 import moment from "moment";
 import { CategoriaType } from "../../Types/CategoriaType";
+import CategoriaSelect from "../../components/CategoriaSelect/CategoriaSelect";
 import { useMediaQuery } from "react-responsive";
 import { useConta } from "../../contexts/ContaContext";
 import { ContaType } from "../../Types/ContaType";
@@ -139,13 +140,7 @@ const DocumentoFinanceiroForm: React.FC<DocumentoFinanceiroFormProps> = ({ onClo
       </Form.Item>
 
       <Form.Item<DocumentoFinanceiroType> label="Categoria" name="idCategoria">
-        <Select placeholder="Selecione uma categoria" disabled>
-          {categorias.map((categoria) => (
-            <Select.Option key={categoria.id} value={categoria.id}>
-              {categoria.descricao}
-            </Select.Option>
-          ))}
-        </Select>
+        <CategoriaSelect categorias={categorias} disabled />
       </Form.Item>
 
       <Form.Item>
