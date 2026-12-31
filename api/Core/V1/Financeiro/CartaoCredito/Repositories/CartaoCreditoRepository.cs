@@ -131,12 +131,24 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                                cartaocredito.Ativo,
                                cartaocredito.UsuarioId,
                                COALESCE((
-                                   SELECT SUM(parcelacartao.Valor)
-                                     FROM parcelacartao
-                                     INNER JOIN faturacartao ON faturacartao.Id = parcelacartao.IdFatura
+                                   SELECT SUM(GREATEST(
+                                       COALESCE((
+                                           SELECT SUM(parcelacartao.Valor)
+                                             FROM parcelacartao
+                                            WHERE parcelacartao.IdFatura = faturacartao.Id
+                                              AND parcelacartao.UsuarioId = faturacartao.UsuarioId
+                                       ), 0)
+                                       - COALESCE((
+                                           SELECT SUM(movimentacaoconta.Valor)
+                                             FROM movimentacaoconta
+                                            WHERE movimentacaoconta.IdFaturaCartao = faturacartao.Id
+                                              AND movimentacaoconta.UsuarioId = faturacartao.UsuarioId
+                                              AND movimentacaoconta.Tipo = 'PagamentoFatura'
+                                       ), 0)
+                                   , 0))
+                                     FROM faturacartao
                                     WHERE faturacartao.IdCartao = cartaocredito.Id
                                       AND faturacartao.UsuarioId = cartaocredito.UsuarioId
-                                      AND faturacartao.DataPagamento IS NULL
                                ), 0) AS LimiteUsado
                           FROM cartaocredito
                           LEFT JOIN banco ON banco.Id = cartaocredito.IdBanco
@@ -154,12 +166,24 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
         public async Task<decimal> GetLimiteUsadoAsync(int idCartao, int usuarioId)
         {
             using IDbConnection db = new NpgsqlConnection(_connectionString);
-            var sql = @"SELECT COALESCE(SUM(parcelacartao.Valor), 0)
-                          FROM parcelacartao
-                          INNER JOIN faturacartao ON faturacartao.Id = parcelacartao.IdFatura
+            var sql = @"SELECT COALESCE(SUM(GREATEST(
+                                   COALESCE((
+                                       SELECT SUM(parcelacartao.Valor)
+                                         FROM parcelacartao
+                                        WHERE parcelacartao.IdFatura = faturacartao.Id
+                                          AND parcelacartao.UsuarioId = faturacartao.UsuarioId
+                                   ), 0)
+                                   - COALESCE((
+                                       SELECT SUM(movimentacaoconta.Valor)
+                                         FROM movimentacaoconta
+                                        WHERE movimentacaoconta.IdFaturaCartao = faturacartao.Id
+                                          AND movimentacaoconta.UsuarioId = faturacartao.UsuarioId
+                                          AND movimentacaoconta.Tipo = 'PagamentoFatura'
+                                   ), 0)
+                               , 0)), 0)
+                          FROM faturacartao
                          WHERE faturacartao.IdCartao = @IdCartao
-                           AND faturacartao.UsuarioId = @UsuarioId
-                           AND faturacartao.DataPagamento IS NULL";
+                           AND faturacartao.UsuarioId = @UsuarioId";
             return await db.ExecuteScalarAsync<decimal>(sql, new { IdCartao = idCartao, UsuarioId = usuarioId });
         }
 
@@ -175,17 +199,32 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
             return await db.ExecuteScalarAsync<bool>(sql, new { IdCartao = idCartao, UsuarioId = usuarioId });
         }
 
-        public async Task<bool> PossuiFaturasPagasAsync(int idCartao, int usuarioId)
+        public async Task<bool> PossuiFaturasFechadasOuPagasAsync(int idCartao, int usuarioId, DateTime hoje)
         {
             using IDbConnection db = new NpgsqlConnection(_connectionString);
             var sql = @"SELECT EXISTS (
                             SELECT 1
                               FROM faturacartao
-                             WHERE IdCartao = @IdCartao
-                               AND UsuarioId = @UsuarioId
-                               AND DataPagamento IS NOT NULL
+                             WHERE faturacartao.IdCartao = @IdCartao
+                               AND faturacartao.UsuarioId = @UsuarioId
+                               AND (
+                                    (
+                                        faturacartao.DataFechamento < @Hoje
+                                        AND EXISTS (
+                                            SELECT 1
+                                              FROM parcelacartao
+                                             WHERE parcelacartao.IdFatura = faturacartao.Id
+                                        )
+                                    )
+                                    OR EXISTS (
+                                        SELECT 1
+                                          FROM movimentacaoconta
+                                         WHERE movimentacaoconta.IdFaturaCartao = faturacartao.Id
+                                           AND movimentacaoconta.Tipo = 'PagamentoFatura'
+                                    )
+                               )
                         )";
-            return await db.ExecuteScalarAsync<bool>(sql, new { IdCartao = idCartao, UsuarioId = usuarioId });
+            return await db.ExecuteScalarAsync<bool>(sql, new { IdCartao = idCartao, UsuarioId = usuarioId, Hoje = hoje.Date });
         }
     }
 }

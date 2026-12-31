@@ -208,15 +208,15 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                 new { IdCobranca = idCobranca, Competencia = competencia.Date, UsuarioId = usuarioId });
         }
 
-        public async Task<IEnumerable<CobrancaRecorrenteLancamentoModel>> GetLancamentosNaoPagosAPartirAsync(int idCobranca, DateTime competencia, int usuarioId)
+        public async Task<IEnumerable<CobrancaRecorrenteLancamentoModel>> GetLancamentosFaturaAbertaAPartirAsync(int idCobranca, DateTime competencia, int usuarioId, DateTime hoje)
         {
             using IDbConnection db = new NpgsqlConnection(_connectionString);
             return await db.QueryAsync<CobrancaRecorrenteLancamentoModel>(
                 SqlLancamento + @" WHERE compracartao.IdCobrancaRecorrente = @IdCobranca
                                      AND compracartao.Competencia >= @Competencia
                                      AND compracartao.UsuarioId = @UsuarioId
-                                     AND faturacartao.DataPagamento IS NULL",
-                new { IdCobranca = idCobranca, Competencia = competencia.Date, UsuarioId = usuarioId });
+                                     AND faturacartao.DataFechamento >= @Hoje",
+                new { IdCobranca = idCobranca, Competencia = competencia.Date, UsuarioId = usuarioId, Hoje = hoje.Date });
         }
 
         public async Task AtualizarLancamentoAsync(int idCompra, int usuarioId, string descricao, int idCategoria, DateTime dataCompra, decimal valor, int idFatura)
@@ -256,7 +256,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
             }
         }
 
-        public async Task ExcluirLancamentosNaoPagosAPartirAsync(int idCobranca, DateTime competencia, int usuarioId)
+        public async Task ExcluirLancamentosFaturaAbertaAPartirAsync(int idCobranca, DateTime competencia, int usuarioId, DateTime hoje)
         {
             using var db = new NpgsqlConnection(_connectionString);
             await db.OpenAsync();
@@ -272,8 +272,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                        WHERE compracartao.IdCobrancaRecorrente = @IdCobranca
                          AND compracartao.Competencia >= @Competencia
                          AND compracartao.UsuarioId = @UsuarioId
-                         AND faturacartao.DataPagamento IS NULL",
-                    new { IdCobranca = idCobranca, Competencia = competencia.Date, UsuarioId = usuarioId },
+                         AND faturacartao.DataFechamento >= @Hoje",
+                    new { IdCobranca = idCobranca, Competencia = competencia.Date, UsuarioId = usuarioId, Hoje = hoje.Date },
                     transaction)).ToList();
 
                 if (ids.Count > 0)
@@ -319,7 +319,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                          AND compracartao.UsuarioId = @UsuarioId
                          AND compracartao.IdCobrancaRecorrente IS NOT NULL
                          AND compracartao.DataCompra > @DataReferencia
-                         AND faturacartao.DataPagamento IS NULL",
+                         AND faturacartao.DataFechamento >= @DataReferencia",
                     new { IdCartao = idCartao, UsuarioId = usuarioId, DataReferencia = dataReferencia.Date },
                     transaction)).ToList();
 
@@ -379,7 +379,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                                                      compracartao.Competencia,
                                                      compracartao.DataCompra,
                                                      parcelacartao.Valor,
-                                                     faturacartao.DataPagamento AS DataPagamentoFatura
+                                                     faturacartao.DataFechamento AS DataFechamentoFatura
                                                 FROM compracartao
                                                 INNER JOIN parcelacartao ON parcelacartao.IdCompra = compracartao.Id
                                                 INNER JOIN faturacartao ON faturacartao.Id = parcelacartao.IdFatura";

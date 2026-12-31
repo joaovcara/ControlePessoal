@@ -38,6 +38,6 @@ namespace Core.V1.Financeiro.CartaoCredito.Models
         public DateTime Competencia { get; set; }
         public DateTime DataCompra { get; set; }
         public decimal Valor { get; set; }
-        public DateTime? DataPagamentoFatura { get; set; }
+        public DateTime DataFechamentoFatura { get; set; }
     }
 }

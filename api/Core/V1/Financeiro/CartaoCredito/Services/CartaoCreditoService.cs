@@ -53,8 +53,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
             if (await _cobrancaRecorrenteRepository.PossuiPorCartaoAsync(id, usuarioId))
                 throw new InvalidOperationException("Não é possível excluir um cartão que possui cobranças recorrentes.");
 
-            if (await _cartaoCreditoRepository.PossuiFaturasPagasAsync(id, usuarioId))
-                throw new InvalidOperationException("Não é possível excluir um cartão que possui faturas pagas.");
+            if (await _cartaoCreditoRepository.PossuiFaturasFechadasOuPagasAsync(id, usuarioId, DateTime.Today))
+                throw new InvalidOperationException("Não é possível excluir um cartão que possui faturas fechadas ou pagamentos.");
 
             await _faturaCartaoRepository.ExcluirFaturasSemParcelasAsync(id, usuarioId);
             return await _cartaoCreditoRepository.DeleteAsync(id, usuarioId);

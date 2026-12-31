@@ -6,7 +6,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Interfaces.Services
     {
         Task<FaturaCartaoModel> GetAsync(int idCartao, int usuarioId, DateTime competencia);
         Task PagarAsync(int id, FaturaPagamentoRequest pagamento);
-        Task ReabrirAsync(int id, int usuarioId);
+        Task EstornarPagamentoAsync(int idFatura, int idMovimento, int usuarioId);
         Task<FaturaCartaoDashboardModel> GetDashboardAsync(int usuarioId, DateTime competencia);
     }
 }

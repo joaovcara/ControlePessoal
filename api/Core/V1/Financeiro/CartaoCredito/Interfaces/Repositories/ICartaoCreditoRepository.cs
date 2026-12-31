@@ -11,6 +11,6 @@ namespace Core.V1.Financeiro.CartaoCredito.Interfaces.Repositories
         Task<IEnumerable<CartaoCreditoModel>> GetAllAsync(int usuarioId);
         Task<decimal> GetLimiteUsadoAsync(int idCartao, int usuarioId);
         Task<bool> PossuiComprasAsync(int idCartao, int usuarioId);
-        Task<bool> PossuiFaturasPagasAsync(int idCartao, int usuarioId);
+        Task<bool> PossuiFaturasFechadasOuPagasAsync(int idCartao, int usuarioId, DateTime hoje);
     }
 }

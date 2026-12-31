@@ -2,6 +2,7 @@ using Core.V1.Cadastros.Categoria.Interfaces.Repositories;
 using Core.V1.Financeiro.CartaoCredito.Interfaces.Repositories;
 using Core.V1.Financeiro.CartaoCredito.Interfaces.Services;
 using Core.V1.Financeiro.CartaoCredito.Models;
+using Core.V1.Financeiro.CartaoCredito.Repositories;
 
 namespace Core.V1.Financeiro.CartaoCredito.Services
 {
@@ -93,7 +94,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
             if (cobranca.DataFim.HasValue && competencia > CartaoCiclo.NormalizarCompetencia(cobranca.DataFim.Value))
                 throw new InvalidOperationException("A competência do reajuste está fora da vigência da cobrança.");
 
-            await GarantirCompetenciaNaoPagaAsync(cobranca, competencia);
+            await GarantirCompetenciaFaturaAbertaAsync(cobranca, competencia);
 
             await _cobrancaRepository.AdicionarVigenciaAsync(id, competencia, reajuste.Valor, reajuste.UsuarioId);
             await AtualizarLancamentosNaoPagosAsync(cobranca.IdCartao, id, reajuste.UsuarioId, competencia);
@@ -115,7 +116,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
             await _cobrancaRepository.UpdateAsync(id, cobranca);
 
             var competenciaExclusao = removerMesVigente ? competenciaAtual : competenciaAtual.AddMonths(1);
-            await _cobrancaRepository.ExcluirLancamentosNaoPagosAPartirAsync(id, competenciaExclusao, usuarioId);
+            await GarantirExclusaoNaoFiqueAbaixoDoPagoAsync(id, competenciaExclusao, usuarioId);
+            await _cobrancaRepository.ExcluirLancamentosFaturaAbertaAPartirAsync(id, competenciaExclusao, usuarioId, DateTime.Today);
         }
 
         public async Task ReativarAsync(int id, int usuarioId)
@@ -145,7 +147,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
 
             var competencia = CartaoCiclo.NormalizarCompetencia(competenciaFatura);
             var faturaExistente = await _faturaCartaoRepository.GetByCartaoCompetenciaAsync(idCartao, usuarioId, competencia);
-            if (faturaExistente?.DataPagamento != null)
+            if (faturaExistente != null && FaturaCartaoRepository.EstaFechada(faturaExistente.DataFechamento, DateTime.Today))
                 return;
 
             for (var deslocamento = -1; deslocamento <= 1; deslocamento++)
@@ -201,7 +203,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
                 ciclo.DataFechamento,
                 ciclo.DataVencimento);
 
-            if (fatura.DataPagamento.HasValue)
+            if (FaturaCartaoRepository.EstaFechada(fatura.DataFechamento, DateTime.Today))
                 return;
 
             var compra = new CompraCartaoModel
@@ -243,7 +245,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
         {
             var cartao = await _cartaoCreditoRepository.GetByIdAsync(idCartao, usuarioId);
             var cobranca = await _cobrancaRepository.GetByIdAsync(idCobranca, usuarioId);
-            var lancamentos = await _cobrancaRepository.GetLancamentosNaoPagosAPartirAsync(idCobranca, competenciaMinima, usuarioId);
+            var lancamentos = await _cobrancaRepository.GetLancamentosFaturaAbertaAPartirAsync(idCobranca, competenciaMinima, usuarioId, DateTime.Today);
 
             foreach (var lancamento in lancamentos)
             {
@@ -257,8 +259,14 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
                     ciclo.DataFechamento,
                     ciclo.DataVencimento);
 
-                if (fatura.DataPagamento.HasValue)
+                if (FaturaCartaoRepository.EstaFechada(fatura.DataFechamento, DateTime.Today))
                     continue;
+
+                var valorPago = await _faturaCartaoRepository.GetValorPagoAsync(fatura.Id, usuarioId);
+                var valorTotal = await _faturaCartaoRepository.GetValorTotalAsync(fatura.Id, usuarioId);
+                var novoTotal = valorTotal - lancamento.Valor + valor;
+                if (novoTotal < valorPago)
+                    throw new InvalidOperationException("Não é possível reduzir o total da fatura abaixo do valor já pago.");
 
                 await _cobrancaRepository.AtualizarLancamentoAsync(
                     lancamento.IdCompra,
@@ -271,19 +279,32 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
             }
         }
 
-        private async Task GarantirCompetenciaNaoPagaAsync(CobrancaRecorrenteCartaoModel cobranca, DateTime competencia)
+        private async Task GarantirExclusaoNaoFiqueAbaixoDoPagoAsync(int idCobranca, DateTime competencia, int usuarioId)
+        {
+            var lancamentos = await _cobrancaRepository.GetLancamentosFaturaAbertaAPartirAsync(idCobranca, competencia, usuarioId, DateTime.Today);
+            foreach (var grupo in lancamentos.GroupBy(lancamento => lancamento.IdFatura))
+            {
+                var valorTotal = await _faturaCartaoRepository.GetValorTotalAsync(grupo.Key, usuarioId);
+                var valorPago = await _faturaCartaoRepository.GetValorPagoAsync(grupo.Key, usuarioId);
+                var novoTotal = valorTotal - grupo.Sum(lancamento => lancamento.Valor);
+                if (novoTotal < valorPago)
+                    throw new InvalidOperationException("Não é possível reduzir o total da fatura abaixo do valor já pago.");
+            }
+        }
+
+        private async Task GarantirCompetenciaFaturaAbertaAsync(CobrancaRecorrenteCartaoModel cobranca, DateTime competencia)
         {
             var lancamento = await _cobrancaRepository.GetLancamentoAsync(cobranca.Id, competencia, cobranca.UsuarioId);
-            if (lancamento?.DataPagamentoFatura != null)
-                throw new InvalidOperationException("Não é possível reajustar uma competência cuja fatura já foi paga.");
+            if (lancamento != null && FaturaCartaoRepository.EstaFechada(lancamento.DataFechamentoFatura, DateTime.Today))
+                throw new InvalidOperationException("Não é possível reajustar uma competência cuja fatura já foi fechada.");
 
             var cartao = await _cartaoCreditoRepository.GetByIdAsync(cobranca.IdCartao, cobranca.UsuarioId);
             var dataCompra = CartaoCiclo.CalcularDataNoMes(competencia.Year, competencia.Month, cobranca.DiaCobranca);
             var ciclo = CartaoCiclo.CalcularCicloDaCompra(dataCompra, cartao.DiaFechamento, cartao.DiaVencimento);
             var fatura = await _faturaCartaoRepository.GetByCartaoCompetenciaAsync(cartao.Id, cobranca.UsuarioId, ciclo.Competencia);
 
-            if (fatura?.DataPagamento != null)
-                throw new InvalidOperationException("Não é possível reajustar uma competência cuja fatura já foi paga.");
+            if (fatura != null && FaturaCartaoRepository.EstaFechada(fatura.DataFechamento, DateTime.Today))
+                throw new InvalidOperationException("Não é possível reajustar uma competência cuja fatura já foi fechada.");
         }
 
         private async Task ValidarAsync(CobrancaRecorrenteCartaoModel cobranca, bool exigirCartaoAtivo)

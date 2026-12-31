@@ -11,7 +11,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Models
         public DateTime? DataPagamento { get; set; }
         public int? IdConta { get; set; }
         public string? DescricaoConta { get; set; }
-        public decimal? ValorPago { get; set; }
+        public decimal ValorPago { get; set; }
+        public decimal SaldoAberto { get; set; }
         public int UsuarioId { get; set; }
         public decimal ValorTotal { get; set; }
         public string Status { get; set; } = "Aberta";
@@ -20,6 +21,7 @@ namespace Core.V1.Financeiro.CartaoCredito.Models
         public decimal LimiteDisponivel { get; set; }
         public int? IdContaPagamento { get; set; }
         public IEnumerable<FaturaCartaoItemModel> Itens { get; set; } = [];
+        public IEnumerable<FaturaCartaoPagamentoModel> Pagamentos { get; set; } = [];
     }
 
     public class FaturaCartaoItemModel
@@ -40,10 +42,20 @@ namespace Core.V1.Financeiro.CartaoCredito.Models
         public int? IdCobrancaRecorrente { get; set; }
     }
 
+    public class FaturaCartaoPagamentoModel
+    {
+        public int Id { get; set; }
+        public DateTime Data { get; set; }
+        public decimal Valor { get; set; }
+        public int IdConta { get; set; }
+        public string DescricaoConta { get; set; } = string.Empty;
+    }
+
     public class FaturaPagamentoRequest
     {
         public DateTime DataPagamento { get; set; }
         public int IdConta { get; set; }
+        public decimal Valor { get; set; }
         public int UsuarioId { get; set; }
     }
 
@@ -57,6 +69,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Models
         public DateTime DataVencimento { get; set; }
         public DateTime? DataPagamento { get; set; }
         public decimal ValorTotal { get; set; }
+        public decimal ValorPago { get; set; }
+        public decimal SaldoAberto { get; set; }
         public string Status { get; set; } = "Aberta";
     }
 

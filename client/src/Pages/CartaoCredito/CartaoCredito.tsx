@@ -14,7 +14,13 @@ import "dayjs/locale/pt-br";
 import { useMediaQuery } from "react-responsive";
 import { useLoading } from "../../contexts/PaginaContext";
 import { useCartaoCredito } from "../../contexts/CartaoCreditoContext";
-import { CartaoCreditoType, CompraCartaoType, FaturaCartaoItemType, FaturaCartaoType } from "../../Types/CartaoCreditoType";
+import {
+  CartaoCreditoType,
+  CompraCartaoType,
+  FaturaCartaoItemType,
+  FaturaCartaoPagamentoType,
+  FaturaCartaoType,
+} from "../../Types/CartaoCreditoType";
 import { formatDate } from "../../utils/FormatDate";
 import ModalLayout from "../../components/Modal/ModalLayout";
 import ModalConfirm from "../../components/Modal/ModalConfirm";
@@ -39,7 +45,7 @@ const statusColor: Record<string, string> = {
 
 export default function CartaoCredito() {
   const { setLoading } = useLoading();
-  const { getCartoes, getFatura, getCompraById, deleteCartao, deleteCompra, reabrirFatura } = useCartaoCredito();
+  const { getCartoes, getFatura, getCompraById, deleteCartao, deleteCompra, estornarPagamentoFatura } = useCartaoCredito();
   const isMobile = useMediaQuery({ maxWidth: 768 });
   const [selectedMonth, setSelectedMonth] = useState(dayjs());
   const [cartoes, setCartoes] = useState<CartaoCreditoType[]>([]);
@@ -53,9 +59,11 @@ export default function CartaoCredito() {
   const [editingCompra, setEditingCompra] = useState<CompraCartaoType | undefined>(undefined);
   const [cartaoToDelete, setCartaoToDelete] = useState<CartaoCreditoType | undefined>(undefined);
   const [compraToDelete, setCompraToDelete] = useState<FaturaCartaoItemType | undefined>(undefined);
-  const [reabrirConfirmOpen, setReabrirConfirmOpen] = useState(false);
+  const [pagamentoToEstornar, setPagamentoToEstornar] = useState<FaturaCartaoPagamentoType | undefined>(undefined);
 
   const cartaoSelecionado = cartoes.find((cartao) => cartao.id === idCartao);
+  const faturaAberta = fatura?.status === "Aberta";
+  const saldoAberto = fatura?.saldoAberto ?? 0;
 
   const fetchCartoes = useCallback(async () => {
     const lista = await getCartoes();
@@ -135,7 +143,7 @@ export default function CartaoCredito() {
       dataIndex: "action",
       align: "center" as const,
       render: (_: unknown, record: FaturaCartaoItemType) => {
-        if (fatura?.status === "Paga") return null;
+        if (!faturaAberta) return null;
         return (
           <Space>
             {!record.idCobrancaRecorrente && (
@@ -155,6 +163,36 @@ export default function CartaoCredito() {
           </Space>
         );
       },
+    },
+  ];
+
+  const pagamentoColumns = [
+    {
+      title: "Data",
+      dataIndex: "data",
+      render: (value: string) => formatDate(value),
+    },
+    {
+      title: "Conta",
+      dataIndex: "descricaoConta",
+    },
+    {
+      title: "Valor",
+      dataIndex: "valor",
+      render: (value: number) => formatCurrency(value),
+    },
+    {
+      title: "Ações",
+      dataIndex: "action",
+      align: "center" as const,
+      render: (_: unknown, record: FaturaCartaoPagamentoType) => (
+        <Button
+          type="text"
+          icon={<UndoOutlined style={{ fontSize: "18px", color: "gray" }} />}
+          onClick={() => setPagamentoToEstornar(record)}
+          aria-label="Estornar pagamento"
+        />
+      ),
     },
   ];
 
@@ -214,7 +252,7 @@ export default function CartaoCredito() {
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            disabled={!idCartao || fatura?.status === "Paga" || cartaoSelecionado?.ativo === false}
+            disabled={!idCartao || !faturaAberta || cartaoSelecionado?.ativo === false}
             onClick={() => {
               setEditingCompra(undefined);
               setIsModalCompraOpen(true);
@@ -266,26 +304,16 @@ export default function CartaoCredito() {
                 <Text>Fechamento: {fatura ? formatDate(fatura.dataFechamento) : "-"}</Text>
                 <Text>Vencimento: {fatura ? formatDate(fatura.dataVencimento) : "-"}</Text>
                 {fatura && <Tag color={statusColor[fatura.status] ?? "default"}>{fatura.status}</Tag>}
-                {fatura?.dataPagamento && (
-                  <Text type="secondary">
-                    Paga em {formatDate(fatura.dataPagamento)}
-                    {fatura.descricaoConta ? ` · ${fatura.descricaoConta}` : ""}
-                  </Text>
-                )}
+                <Text>Pago: {formatCurrency(fatura?.valorPago ?? 0)}</Text>
+                <Text>Saldo: {formatCurrency(saldoAberto)}</Text>
               </div>
-              {fatura?.status === "Paga" ? (
-                <Button icon={<UndoOutlined />} onClick={() => setReabrirConfirmOpen(true)}>
-                  Reabrir fatura
-                </Button>
-              ) : (
-                <Button
-                  type="primary"
-                  disabled={!fatura || fatura.valorTotal <= 0}
-                  onClick={() => setIsModalPagamentoOpen(true)}
-                >
-                  Pagar fatura
-                </Button>
-              )}
+              <Button
+                type="primary"
+                disabled={!fatura || saldoAberto <= 0}
+                onClick={() => setIsModalPagamentoOpen(true)}
+              >
+                Pagar fatura
+              </Button>
             </div>
 
             <Table
@@ -296,6 +324,19 @@ export default function CartaoCredito() {
               scroll={{ x: true }}
             />
           </Card>
+
+          {(fatura?.pagamentos?.length ?? 0) > 0 && (
+            <Card className="surface-card" style={{ marginTop: 16 }}>
+              <Title level={5} style={{ marginTop: 0 }}>Pagamentos</Title>
+              <Table
+                rowKey="id"
+                dataSource={fatura?.pagamentos ?? []}
+                columns={pagamentoColumns}
+                pagination={false}
+                scroll={{ x: true }}
+              />
+            </Card>
+          )}
         </>
       )}
 
@@ -407,17 +448,17 @@ export default function CartaoCredito() {
         }
       />
       <ModalConfirm
-        title="Reabrir fatura"
-        visible={reabrirConfirmOpen}
+        title="Estornar pagamento"
+        visible={!!pagamentoToEstornar}
         onConfirm={async () => {
-          if (fatura) {
-            await reabrirFatura(fatura.id);
-            setReabrirConfirmOpen(false);
+          if (fatura && pagamentoToEstornar) {
+            await estornarPagamentoFatura(fatura.id, pagamentoToEstornar.id);
+            setPagamentoToEstornar(undefined);
             recarregar();
           }
         }}
-        onCancel={() => setReabrirConfirmOpen(false)}
-        text="Deseja reabrir esta fatura? O pagamento será estornado no fluxo de caixa."
+        onCancel={() => setPagamentoToEstornar(undefined)}
+        text={`Deseja estornar o pagamento de ${formatCurrency(pagamentoToEstornar?.valor ?? 0)}? O valor voltará ao saldo da fatura e ao fluxo de caixa.`}
       />
     </div>
   );

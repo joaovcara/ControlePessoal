@@ -284,7 +284,7 @@ const Dashboard: React.FC = () => {
             <div className="surface-card-head" style={{ marginBottom: faturasDashboard.faturasAbertas.length > 0 ? 4 : 0 }}>
               <Title style={{ color: colorBase, margin: 0 }} level={5}><CreditCardOutlined /> Faturas de cartão em aberto</Title>
               <Text strong style={{ color: colorBase, whiteSpace: "nowrap" }}>
-                R$ {faturasDashboard.faturasAbertas.reduce((acc, fatura) => acc + fatura.valorTotal, 0).toFixed(2).replace(".", ",")}
+                R$ {faturasDashboard.faturasAbertas.reduce((acc, fatura) => acc + (fatura.saldoAberto ?? fatura.valorTotal), 0).toFixed(2).replace(".", ",")}
               </Text>
             </div>
             {faturasDashboard.faturasAbertas.length > 0 ? (
@@ -307,7 +307,7 @@ const Dashboard: React.FC = () => {
                             <ExclamationCircleOutlined style={{ color: "#FAAD14" }} />
                           </Tooltip>
                         )}
-                        <Text strong style={{ whiteSpace: "nowrap" }}>R$ {item.valorTotal.toFixed(2).replace(".", ",")}</Text>
+                        <Text strong style={{ whiteSpace: "nowrap" }}>R$ {(item.saldoAberto ?? item.valorTotal).toFixed(2).replace(".", ",")}</Text>
                       </div>
                     </div>
                   </List.Item>

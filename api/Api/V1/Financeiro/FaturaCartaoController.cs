@@ -61,7 +61,7 @@ namespace Api.Controllers
             {
                 pagamento.UsuarioId = usuarioId.Value;
                 await _faturaCartaoService.PagarAsync(id, pagamento);
-                return Ok(new { message = "Fatura paga com sucesso!" });
+                return Ok(new { message = "Pagamento registrado com sucesso!" });
             }
             catch (InvalidOperationException ex)
             {
@@ -73,8 +73,8 @@ namespace Api.Controllers
             }
         }
 
-        [HttpPost("reabrir/{id}")]
-        public async Task<IActionResult> Reabrir(int id)
+        [HttpPost("pagamento/{idFatura}/estornar/{idMovimento}")]
+        public async Task<IActionResult> EstornarPagamento(int idFatura, int idMovimento)
         {
             var usuarioId = ObterUsuarioId();
             if (usuarioId == null)
@@ -82,8 +82,8 @@ namespace Api.Controllers
 
             try
             {
-                await _faturaCartaoService.ReabrirAsync(id, usuarioId.Value);
-                return Ok(new { message = "Fatura reaberta com sucesso!" });
+                await _faturaCartaoService.EstornarPagamentoAsync(idFatura, idMovimento, usuarioId.Value);
+                return Ok(new { message = "Pagamento estornado com sucesso!" });
             }
             catch (InvalidOperationException ex)
             {

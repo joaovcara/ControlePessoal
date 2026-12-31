@@ -43,6 +43,14 @@ export interface FaturaCartaoItemType {
   idCobrancaRecorrente?: number | null;
 }
 
+export interface FaturaCartaoPagamentoType {
+  id: number;
+  data: string;
+  valor: number;
+  idConta: number;
+  descricaoConta: string;
+}
+
 export interface FaturaCartaoType {
   id: number;
   idCartao: number;
@@ -53,7 +61,8 @@ export interface FaturaCartaoType {
   dataPagamento?: string;
   idConta?: number;
   descricaoConta?: string;
-  valorPago?: number;
+  valorPago: number;
+  saldoAberto: number;
   valorTotal: number;
   status: string;
   limite: number;
@@ -61,11 +70,13 @@ export interface FaturaCartaoType {
   limiteDisponivel: number;
   idContaPagamento?: number;
   itens: FaturaCartaoItemType[];
+  pagamentos: FaturaCartaoPagamentoType[];
 }
 
 export interface FaturaPagamentoType {
   dataPagamento: string;
   idConta: number;
+  valor: number;
 }
 
 export interface FaturaCartaoResumoType {
@@ -77,6 +88,8 @@ export interface FaturaCartaoResumoType {
   dataVencimento: string;
   dataPagamento?: string;
   valorTotal: number;
+  valorPago: number;
+  saldoAberto: number;
   status: string;
 }
 

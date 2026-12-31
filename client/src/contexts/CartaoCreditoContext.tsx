@@ -23,7 +23,7 @@ import {
   GetFatura,
   GetFaturaDashboard,
   PagarFatura,
-  ReabrirFatura,
+  EstornarPagamentoFatura,
   ReajustarCobrancaRecorrente,
   ReativarCobrancaRecorrente,
   UpdateCartao,
@@ -43,7 +43,7 @@ interface CartaoCreditoContextProps {
   getFatura: (idCartao: number, competencia: string) => Promise<FaturaCartaoType | undefined>;
   getDashboard: (competencia: string) => Promise<FaturaCartaoDashboardType>;
   pagarFatura: (id: number, pagamento: FaturaPagamentoType) => Promise<boolean>;
-  reabrirFatura: (id: number) => Promise<boolean>;
+  estornarPagamentoFatura: (idFatura: number, idMovimento: number) => Promise<boolean>;
   getCobrancasRecorrentes: (idCartao: number) => Promise<CobrancaRecorrenteCartaoType[]>;
   createCobrancaRecorrente: (cobranca: CobrancaRecorrenteCartaoType) => Promise<boolean>;
   updateCobrancaRecorrente: (cobranca: CobrancaRecorrenteCartaoType) => Promise<boolean>;
@@ -197,7 +197,7 @@ export const CartaoCreditoProvider = ({ children }: { children: ReactNode }) => 
   const pagarFatura = async (id: number, pagamento: FaturaPagamentoType): Promise<boolean> => {
     try {
       await PagarFatura(id, pagamento);
-      notification.success({ message: "Sucesso", description: "Fatura paga com sucesso" });
+      notification.success({ message: "Sucesso", description: "Pagamento registrado com sucesso" });
       return true;
     } catch (error) {
       notification.error({
@@ -208,15 +208,15 @@ export const CartaoCreditoProvider = ({ children }: { children: ReactNode }) => 
     }
   };
 
-  const reabrirFatura = async (id: number): Promise<boolean> => {
+  const estornarPagamentoFatura = async (idFatura: number, idMovimento: number): Promise<boolean> => {
     try {
-      await ReabrirFatura(id);
-      notification.success({ message: "Sucesso", description: "Fatura reaberta com sucesso" });
+      await EstornarPagamentoFatura(idFatura, idMovimento);
+      notification.success({ message: "Sucesso", description: "Pagamento estornado com sucesso" });
       return true;
     } catch (error) {
       notification.error({
         message: "Erro",
-        description: error instanceof Error ? error.message : "Erro ao reabrir fatura!",
+        description: error instanceof Error ? error.message : "Erro ao estornar pagamento!",
       });
       return false;
     }
@@ -332,7 +332,7 @@ export const CartaoCreditoProvider = ({ children }: { children: ReactNode }) => 
         getFatura,
         getDashboard,
         pagarFatura,
-        reabrirFatura,
+        estornarPagamentoFatura,
         getCobrancasRecorrentes,
         createCobrancaRecorrente,
         updateCobrancaRecorrente,

@@ -19,9 +19,9 @@ namespace Core.V1.Financeiro.CartaoCredito.Interfaces.Repositories
         Task RemoverCompetenciasPuladasAsync(int idCobranca, int usuarioId);
         Task RemoverVigenciasAsync(int idCobranca, int usuarioId);
         Task<CobrancaRecorrenteLancamentoModel?> GetLancamentoAsync(int idCobranca, DateTime competencia, int usuarioId);
-        Task<IEnumerable<CobrancaRecorrenteLancamentoModel>> GetLancamentosNaoPagosAPartirAsync(int idCobranca, DateTime competencia, int usuarioId);
+        Task<IEnumerable<CobrancaRecorrenteLancamentoModel>> GetLancamentosFaturaAbertaAPartirAsync(int idCobranca, DateTime competencia, int usuarioId, DateTime hoje);
         Task AtualizarLancamentoAsync(int idCompra, int usuarioId, string descricao, int idCategoria, DateTime dataCompra, decimal valor, int idFatura);
-        Task ExcluirLancamentosNaoPagosAPartirAsync(int idCobranca, DateTime competencia, int usuarioId);
+        Task ExcluirLancamentosFaturaAbertaAPartirAsync(int idCobranca, DateTime competencia, int usuarioId, DateTime hoje);
         Task ExcluirLancamentosAntecipadosAsync(int idCartao, int usuarioId, DateTime dataReferencia);
     }
 }

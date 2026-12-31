@@ -2,6 +2,7 @@ using Core.V1.Cadastros.Categoria.Interfaces.Repositories;
 using Core.V1.Financeiro.CartaoCredito.Interfaces.Repositories;
 using Core.V1.Financeiro.CartaoCredito.Interfaces.Services;
 using Core.V1.Financeiro.CartaoCredito.Models;
+using Core.V1.Financeiro.CartaoCredito.Repositories;
 
 namespace Core.V1.Financeiro.CartaoCredito.Services
 {
@@ -44,14 +45,15 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
             if (existente.IdCobrancaRecorrente.HasValue)
                 throw new InvalidOperationException("Não é possível alterar um lançamento de cobrança recorrente. Use o cadastro da recorrência.");
 
-            if (await _compraCartaoRepository.PossuiParcelaEmFaturaPagaAsync(id, compra.UsuarioId))
-                throw new InvalidOperationException("Não é possível alterar uma compra com parcela em fatura paga.");
+            if (await _compraCartaoRepository.PossuiParcelaEmFaturaFechadaAsync(id, compra.UsuarioId, DateTime.Today))
+                throw new InvalidOperationException("Não é possível alterar uma compra com parcela em fatura fechada.");
 
             var cartao = await ValidarCompraAsync(compra, exigirCartaoAtivo: false);
             var valorAnterior = await _compraCartaoRepository.GetValorNaoPagoAsync(id, compra.UsuarioId);
             await GarantirLimiteAsync(cartao, compra.ValorTotal, valorAnterior);
 
             var parcelas = await MontarParcelasAsync(cartao, compra);
+            await GarantirTotaisNaoAbaixoDoPagoAsync(id, compra.UsuarioId, parcelas);
             await _compraCartaoRepository.UpdateAsync(id, compra, parcelas);
         }
 
@@ -59,8 +61,10 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
         {
             var compra = await _compraCartaoRepository.GetByIdAsync(id, usuarioId);
 
-            if (await _compraCartaoRepository.PossuiParcelaEmFaturaPagaAsync(id, usuarioId))
-                throw new InvalidOperationException("Não é possível excluir uma compra com parcela em fatura paga.");
+            if (await _compraCartaoRepository.PossuiParcelaEmFaturaFechadaAsync(id, usuarioId, DateTime.Today))
+                throw new InvalidOperationException("Não é possível excluir uma compra com parcela em fatura fechada.");
+
+            await GarantirTotaisNaoAbaixoDoPagoAsync(id, usuarioId, []);
 
             if (compra.IdCobrancaRecorrente.HasValue && compra.Competencia.HasValue)
             {
@@ -123,6 +127,26 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
                 throw new InvalidOperationException("A compra ultrapassa o limite disponível do cartão.");
         }
 
+        private async Task GarantirTotaisNaoAbaixoDoPagoAsync(int idCompra, int usuarioId, IEnumerable<ParcelaCartaoModel> novasParcelas)
+        {
+            var parcelasAtuais = (await _compraCartaoRepository.GetParcelasAsync(idCompra, usuarioId)).ToList();
+            var idsFaturas = parcelasAtuais.Select(parcela => parcela.IdFatura)
+                .Concat(novasParcelas.Select(parcela => parcela.IdFatura))
+                .Distinct();
+
+            foreach (var idFatura in idsFaturas)
+            {
+                var valorAtual = await _faturaCartaoRepository.GetValorTotalAsync(idFatura, usuarioId);
+                var valorPago = await _faturaCartaoRepository.GetValorPagoAsync(idFatura, usuarioId);
+                var valorRemovido = parcelasAtuais.Where(parcela => parcela.IdFatura == idFatura).Sum(parcela => parcela.Valor);
+                var valorIncluido = novasParcelas.Where(parcela => parcela.IdFatura == idFatura).Sum(parcela => parcela.Valor);
+                var novoTotal = valorAtual - valorRemovido + valorIncluido;
+
+                if (novoTotal < valorPago)
+                    throw new InvalidOperationException("Não é possível reduzir o total da fatura abaixo do valor já pago.");
+            }
+        }
+
         private async Task<List<ParcelaCartaoModel>> MontarParcelasAsync(CartaoCreditoModel cartao, CompraCartaoModel compra)
         {
             var quantidadeParcelas = compra.QuantidadeParcelas;
@@ -148,8 +172,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Services
                     datas.DataFechamento,
                     datas.DataVencimento);
 
-                if (fatura.DataPagamento.HasValue)
-                    throw new InvalidOperationException("Não é possível lançar parcelas em uma fatura já paga.");
+                if (FaturaCartaoRepository.EstaFechada(fatura.DataFechamento, DateTime.Today))
+                    throw new InvalidOperationException("Não é possível lançar parcelas em uma fatura já fechada.");
 
                 parcelas.Add(new ParcelaCartaoModel
                 {

@@ -110,11 +110,11 @@ export const PagarFatura = async (id: number, pagamento: FaturaPagamentoType): P
   }
 };
 
-export const ReabrirFatura = async (id: number): Promise<void> => {
+export const EstornarPagamentoFatura = async (idFatura: number, idMovimento: number): Promise<void> => {
   try {
-    await Api.post(`/FaturaCartao/reabrir/${id}`);
+    await Api.post(`/FaturaCartao/pagamento/${idFatura}/estornar/${idMovimento}`);
   } catch (error) {
-    throw new Error(obterMensagemErro(error, "Erro ao reabrir fatura."));
+    throw new Error(obterMensagemErro(error, "Erro ao estornar pagamento."));
   }
 };
 

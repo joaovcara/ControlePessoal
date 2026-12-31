@@ -179,7 +179,17 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
             return await db.QueryAsync<CompraCartaoModel>(sql, new { IdCartao = idCartao, UsuarioId = usuarioId });
         }
 
-        public async Task<bool> PossuiParcelaEmFaturaPagaAsync(int idCompra, int usuarioId)
+        public async Task<IEnumerable<ParcelaCartaoModel>> GetParcelasAsync(int idCompra, int usuarioId)
+        {
+            using IDbConnection db = new NpgsqlConnection(_connectionString);
+            var sql = @"SELECT Id, IdCompra, IdFatura, NumeroParcela, TotalParcelas, Valor, UsuarioId
+                          FROM parcelacartao
+                         WHERE IdCompra = @IdCompra
+                           AND UsuarioId = @UsuarioId";
+            return await db.QueryAsync<ParcelaCartaoModel>(sql, new { IdCompra = idCompra, UsuarioId = usuarioId });
+        }
+
+        public async Task<bool> PossuiParcelaEmFaturaFechadaAsync(int idCompra, int usuarioId, DateTime hoje)
         {
             using IDbConnection db = new NpgsqlConnection(_connectionString);
             var sql = @"SELECT EXISTS (
@@ -188,20 +198,46 @@ namespace Core.V1.Financeiro.CartaoCredito.Repositories
                               INNER JOIN faturacartao ON faturacartao.Id = parcelacartao.IdFatura
                              WHERE parcelacartao.IdCompra = @IdCompra
                                AND parcelacartao.UsuarioId = @UsuarioId
-                               AND faturacartao.DataPagamento IS NOT NULL
+                               AND faturacartao.DataFechamento < @Hoje
                         )";
-            return await db.ExecuteScalarAsync<bool>(sql, new { IdCompra = idCompra, UsuarioId = usuarioId });
+            return await db.ExecuteScalarAsync<bool>(sql, new { IdCompra = idCompra, UsuarioId = usuarioId, Hoje = hoje.Date });
         }
 
         public async Task<decimal> GetValorNaoPagoAsync(int idCompra, int usuarioId)
         {
             using IDbConnection db = new NpgsqlConnection(_connectionString);
-            var sql = @"SELECT COALESCE(SUM(parcelacartao.Valor), 0)
+            var sql = @"SELECT COALESCE(SUM(
+                                   GREATEST(
+                                       COALESCE((
+                                           SELECT SUM(p2.Valor)
+                                             FROM parcelacartao p2
+                                            WHERE p2.IdFatura = parcelacartao.IdFatura
+                                       ), 0)
+                                       - COALESCE((
+                                           SELECT SUM(movimentacaoconta.Valor)
+                                             FROM movimentacaoconta
+                                            WHERE movimentacaoconta.IdFaturaCartao = parcelacartao.IdFatura
+                                              AND movimentacaoconta.Tipo = 'PagamentoFatura'
+                                       ), 0)
+                                   , 0)
+                                   -
+                                   GREATEST(
+                                       COALESCE((
+                                           SELECT SUM(p2.Valor)
+                                             FROM parcelacartao p2
+                                            WHERE p2.IdFatura = parcelacartao.IdFatura
+                                       ), 0) - parcelacartao.Valor
+                                       - COALESCE((
+                                           SELECT SUM(movimentacaoconta.Valor)
+                                             FROM movimentacaoconta
+                                            WHERE movimentacaoconta.IdFaturaCartao = parcelacartao.IdFatura
+                                              AND movimentacaoconta.Tipo = 'PagamentoFatura'
+                                       ), 0)
+                                   , 0)
+                               ), 0)
                           FROM parcelacartao
-                          INNER JOIN faturacartao ON faturacartao.Id = parcelacartao.IdFatura
                          WHERE parcelacartao.IdCompra = @IdCompra
-                           AND parcelacartao.UsuarioId = @UsuarioId
-                           AND faturacartao.DataPagamento IS NULL";
+                           AND parcelacartao.UsuarioId = @UsuarioId";
             return await db.ExecuteScalarAsync<decimal>(sql, new { IdCompra = idCompra, UsuarioId = usuarioId });
         }
 

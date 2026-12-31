@@ -9,7 +9,8 @@ namespace Core.V1.Financeiro.CartaoCredito.Interfaces.Repositories
         Task DeleteAsync(int id, int usuarioId);
         Task<CompraCartaoModel> GetByIdAsync(int id, int usuarioId);
         Task<IEnumerable<CompraCartaoModel>> GetByCartaoAsync(int idCartao, int usuarioId);
-        Task<bool> PossuiParcelaEmFaturaPagaAsync(int idCompra, int usuarioId);
+        Task<IEnumerable<ParcelaCartaoModel>> GetParcelasAsync(int idCompra, int usuarioId);
+        Task<bool> PossuiParcelaEmFaturaFechadaAsync(int idCompra, int usuarioId, DateTime hoje);
         Task<decimal> GetValorNaoPagoAsync(int idCompra, int usuarioId);
     }
 }
