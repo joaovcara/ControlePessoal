@@ -294,6 +294,7 @@ export default function CartaoCredito() {
               <Card className="metric-card" style={metricCardStyle(colors.primary)}>
                 <Title level={5} className="metric-label">Fatura do mês</Title>
                 <Title level={3} className="metric-value">{formatCurrency(fatura?.valorTotal ?? 0)}</Title>
+                <Text className="metric-subvalue">Em aberto {formatCurrency(saldoAberto)}</Text>
               </Card>
             </Col>
           </Row>
